@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: eightmall-server
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+eightmall:
+  auth:
+    app-secret: app-secret-key-for-dev
+    admin-secret: admin-secret-key-for-dev
+    token-expire-seconds: 604800
+  upload:
+    dir: uploads
+    public-path: /uploads
+  admin:
+    default-account: admin
+    default-password: admin123456
+
+logging:
+  level:
+    root: INFO
+    com.eightmall: INFO

@@ -1,0 +1,18 @@
+{
+  "appid": "touristappid",
+  "projectname": "EightMall",
+  "compileType": "miniprogram",
+  "libVersion": "trial",
+  "miniprogramRoot": "src/",
+  "srcMiniprogramRoot": "src/",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false,
+    "coverView": true,
+    "checkInvalidKey": true,
+    "uploadWithSourceMap": true
+  }
+}

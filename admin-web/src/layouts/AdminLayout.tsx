@@ -1,0 +1,60 @@
+import { Button, Layout, Menu, Space, Typography } from "antd";
+import { Outlet, useNavigate } from "react-router-dom";
+import { clearAdminSession, getAdminProfile } from "@/utils/storage";
+
+const { Header, Sider, Content } = Layout;
+
+function AdminLayout() {
+  const navigate = useNavigate();
+  const profile = getAdminProfile();
+
+  function handleLogout() {
+    clearAdminSession();
+    navigate("/login", { replace: true });
+  }
+
+  return (
+    <Layout style={{ minHeight: "100vh" }}>
+      <Sider width={220} theme="light">
+        <div style={{ padding: 24, fontWeight: 700 }}>EightMall Admin</div>
+        <Menu
+          mode="inline"
+          items={[
+            { key: "dashboard", label: "工作台" },
+            { key: "products", label: "商品管理" },
+            { key: "orders", label: "订单管理" },
+            { key: "users", label: "用户管理" },
+            { key: "settings", label: "系统配置" },
+          ]}
+        />
+      </Sider>
+      <Layout>
+        <Header style={{ background: "#fff", padding: "0 24px" }}>
+          <div
+            style={{
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Typography.Title level={4} style={{ margin: 0 }}>
+              管理后台
+            </Typography.Title>
+            <Space size={12}>
+              <Typography.Text type="secondary">
+                {profile?.name ?? "管理员"}
+              </Typography.Text>
+              <Button onClick={handleLogout}>退出登录</Button>
+            </Space>
+          </div>
+        </Header>
+        <Content style={{ margin: 24 }}>
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  );
+}
+
+export default AdminLayout;

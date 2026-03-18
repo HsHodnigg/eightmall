@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Node.js
+node_modules/
+dist/
+.vite/
+
+# Logs
+*.log
+
+# Java
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+.vscode/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Miniprogram local files
+miniprogram/.idea/
+miniprogram/project.private.config.json

@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/login/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "EightMall",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f8fa",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
