@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="state-card" wx:if="{{loading}}">商品加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+
+  <block wx:if="{{product}}">
+    <swiper
+      class="gallery"
+      circular
+      autoplay="{{product.images.length > 1}}"
+      indicator-dots="{{product.images.length > 1}}"
+      bindchange="handleSwiperChange"
+    >
+      <swiper-item wx:for="{{product.images}}" wx:key="*this">
+        <image class="gallery-image" src="{{item}}" mode="aspectFill"></image>
+      </swiper-item>
+    </swiper>
+
+    <view class="panel primary-panel">
+      <view class="price-row">
+        <view class="price">{{product.displayPriceText}}</view>
+        <view class="badge">{{product.category ? product.category.name : '商品详情'}}</view>
+      </view>
+      <view class="title">{{product.name}}</view>
+      <view class="subtitle">{{product.subtitleText}}</view>
+      <view class="description">{{product.descriptionText}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="section-title">数量选择</view>
+      <view class="quantity-row">
+        <button class="quantity-btn" bindtap="decreaseQuantity">-</button>
+        <input
+          class="quantity-input"
+          type="number"
+          value="{{quantity}}"
+          bindinput="handleQuantityInput"
+          bindblur="handleQuantityBlur"
+        />
+        <button class="quantity-btn" bindtap="increaseQuantity">+</button>
+      </view>
+    </view>
+
+    <view class="panel" wx:if="{{product.baseSpecs.length}}">
+      <view class="section-title">基础说明</view>
+      <view class="spec-item" wx:for="{{product.baseSpecs}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="section-head">
+        <view class="section-title">定制说明</view>
+        <view class="section-tag">{{product.supportsCustom ? '支持定制' : '标准款'}}</view>
+      </view>
+      <view class="description">{{product.customSummary}}</view>
+      <view class="custom-entry" bindtap="goCustomParams">定制参数入口（占位）</view>
+    </view>
+
+    <view class="bottom-space"></view>
+
+    <view class="action-bar">
+      <button class="ghost-action" bindtap="handleContactMerchant">联系商家</button>
+      <button class="ghost-action" bindtap="handleAddCart">加入购物车</button>
+      <button class="primary-action" type="primary" bindtap="handleBuyNow">立即购买</button>
+    </view>
+  </block>
+</view>

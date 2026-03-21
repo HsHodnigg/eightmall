@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="card">
+    <view class="title">下单流程</view>
+    <view class="desc">这里已经加了登录拦截，未登录用户无法进入本页。</view>
+    <view class="user" wx:if="{{user}}">
+      当前登录用户：{{user.nickname || '微信用户'}}（ID：{{user.id}}）
+    </view>
+    <view class="summary-card address-card" bindtap="chooseAddress">
+      <view class="summary-line strong-line" wx:if="{{address}}">{{address.receiverName}} {{address.phone}}</view>
+      <view class="summary-line" wx:if="{{address}}">{{address.fullAddress}}</view>
+      <view class="summary-line" wx:else>请选择收货地址</view>
+      <view class="address-link">切换地址</view>
+    </view>
+    <view class="summary-card" wx:if="{{cart && cart.items.length}}">
+      <view class="summary-line">已选商品：{{cart.selectedItemCount}} 件</view>
+      <view class="summary-line">商品总数：{{cart.totalQuantity}} 件</view>
+      <view class="summary-line">结算数量：{{cart.selectedQuantity}} 件</view>
+      <view class="summary-line">合计金额：{{cart.selectedAmountText}}</view>
+    </view>
+    <button class="submit-button" type="primary" bindtap="submitOrder">提交订单</button>
+  </view>
+</view>

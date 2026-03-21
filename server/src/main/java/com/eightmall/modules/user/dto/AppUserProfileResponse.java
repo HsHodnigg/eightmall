@@ -6,6 +6,7 @@ package com.eightmall.modules.user.dto;
 public class AppUserProfileResponse {
 
     private Long id;
+    private String openId;
     private String nickname;
     private String avatar;
     private String phone;
@@ -16,6 +17,14 @@ public class AppUserProfileResponse {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getOpenId() {
+        return openId;
+    }
+
+    public void setOpenId(String openId) {
+        this.openId = openId;
     }
 
     public String getNickname() {

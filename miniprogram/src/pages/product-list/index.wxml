@@ -1,0 +1,23 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">{{title}}</view>
+    <view class="hero-desc">商品卡片数据全部来自后端接口，包含图片、标题和价格。</view>
+  </view>
+
+  <view class="summary" wx:if="{{!loading && !error && products.length}}">
+    共找到 {{total}} 件商品
+  </view>
+
+  <view class="state-card" wx:if="{{loading}}">商品加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+  <view class="state-card" wx:if="{{!loading && !error && !products.length}}">当前分类下暂无商品</view>
+
+  <view class="product-list" wx:if="{{products.length}}">
+    <product-card
+      wx:for="{{products}}"
+      wx:key="id"
+      product="{{item}}"
+      bind:tapcard="handleProductTap"
+    />
+  </view>
+</view>

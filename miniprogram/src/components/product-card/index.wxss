@@ -1,0 +1,54 @@
+.card {
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 14rpx 36rpx rgba(16, 24, 40, 0.08);
+}
+
+.cover {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 20rpx;
+  background: #edf2f7;
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2933;
+  line-height: 1.5;
+}
+
+.subtitle {
+  margin-top: 14rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+  font-size: 25rpx;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+
+.price {
+  color: #1f9d55;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.category {
+  color: #6b7280;
+  font-size: 24rpx;
+}

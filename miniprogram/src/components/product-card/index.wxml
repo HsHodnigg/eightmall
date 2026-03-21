@@ -1,0 +1,15 @@
+<view class="card" bindtap="handleTap">
+  <image
+    class="cover"
+    src="{{product.coverImage}}"
+    mode="aspectFill"
+  ></image>
+  <view class="content">
+    <view class="title">{{product.name}}</view>
+    <view class="subtitle">{{product.subtitleText}}</view>
+    <view class="footer">
+      <view class="price">{{product.displayPriceText}}</view>
+      <view class="category">{{product.category ? product.category.name : ''}}</view>
+    </view>
+  </view>
+</view>

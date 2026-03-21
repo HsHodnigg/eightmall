@@ -1,9 +1,17 @@
 {
   "pages": [
-    "pages/login/index"
+    "pages/login/index",
+    "pages/home/index",
+    "pages/category/index",
+    "pages/product-list/index",
+    "pages/product-detail/index",
+    "pages/cart/index",
+    "pages/address/index",
+    "pages/address-form/index",
+    "pages/checkout/index"
   ],
   "window": {
-    "navigationBarTitleText": "EightMall",
+    "navigationBarTitleText": "miniprogram",
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#f7f8fa",

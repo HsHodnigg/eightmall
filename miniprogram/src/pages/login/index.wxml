@@ -2,5 +2,14 @@
   <view class="card">
     <view class="title">{{title}}</view>
     <view class="desc">{{description}}</view>
+    <button
+      class="login-button"
+      type="primary"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+      bindtap="handleWechatLogin"
+    >
+      微信授权登录
+    </button>
   </view>
 </view>

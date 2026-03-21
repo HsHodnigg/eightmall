@@ -1,12 +1,19 @@
 import { Button, Layout, Menu, Space, Typography } from "antd";
-import { Outlet, useNavigate } from "react-router-dom";
+import type { MenuProps } from "antd";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { clearAdminSession, getAdminProfile } from "@/utils/storage";
 
 const { Header, Sider, Content } = Layout;
 
 function AdminLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const profile = getAdminProfile();
+  const menuItems: MenuProps["items"] = [
+    { key: "/", label: "工作台" },
+    { key: "/categories", label: "分类管理" },
+    { key: "/products", label: "商品管理" },
+  ];
 
   function handleLogout() {
     clearAdminSession();
@@ -19,13 +26,14 @@ function AdminLayout() {
         <div style={{ padding: 24, fontWeight: 700 }}>EightMall Admin</div>
         <Menu
           mode="inline"
-          items={[
-            { key: "dashboard", label: "工作台" },
-            { key: "products", label: "商品管理" },
-            { key: "orders", label: "订单管理" },
-            { key: "users", label: "用户管理" },
-            { key: "settings", label: "系统配置" },
-          ]}
+          selectedKeys={[location.pathname]}
+          items={menuItems}
+          onClick={({ key }) => {
+            if (key === location.pathname) {
+              return;
+            }
+            navigate(key);
+          }}
         />
       </Sider>
       <Layout>

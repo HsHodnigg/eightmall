@@ -13,6 +13,7 @@ dist/
 target/
 *.class
 .mvn/wrapper/maven-wrapper.jar
+server/.m2/
 
 # IDE
 .idea/
@@ -26,3 +27,11 @@ target/
 # Miniprogram local files
 miniprogram/.idea/
 miniprogram/project.private.config.json
+
+# Build cache
+*.tsbuildinfo
+*.d.ts.map
+admin-web/vite.config.d.ts
+
+# Local uploads
+uploads/

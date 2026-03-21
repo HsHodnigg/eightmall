@@ -2,6 +2,8 @@ import { createBrowserRouter } from "react-router-dom";
 import AdminLayout from "@/layouts/AdminLayout";
 import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
+import CategoriesPage from "@/pages/categories";
+import ProductsPage from "@/pages/products";
 import { AuthGuard } from "@/router/guard";
 
 export const router = createBrowserRouter([
@@ -20,6 +22,14 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <DashboardPage />,
+      },
+      {
+        path: "categories",
+        element: <CategoriesPage />,
+      },
+      {
+        path: "products",
+        element: <ProductsPage />,
       },
     ],
   },

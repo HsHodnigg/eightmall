@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">{{mode === 'select' ? '选择收货地址' : '地址管理'}}</view>
+    <view class="hero-desc">支持新增、编辑、删除和默认地址设置。</view>
+  </view>
+
+  <view class="state-card" wx:if="{{loading}}">地址加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+  <view class="state-card" wx:if="{{!loading && !error && !addresses.length}}">还没有地址，先新增一个吧。</view>
+
+  <view class="address-list" wx:if="{{addresses.length}}">
+    <view class="address-card" wx:for="{{addresses}}" wx:key="id">
+      <view class="address-head">
+        <view class="receiver">{{item.receiverName}}</view>
+        <view class="phone">{{item.phone}}</view>
+      </view>
+      <view class="badge" wx:if="{{item.isDefault}}">默认地址</view>
+      <view class="address-line">{{item.fullAddress}}</view>
+      <view class="actions">
+        <button class="ghost-button" size="mini" data-id="{{item.id}}" bindtap="goEdit">编辑</button>
+        <button class="ghost-button danger-button" size="mini" data-id="{{item.id}}" loading="{{deletingId === item.id}}" bindtap="handleDelete">删除</button>
+        <button class="primary-button" size="mini" wx:if="{{mode === 'select'}}" data-id="{{item.id}}" bindtap="selectAddress">选择</button>
+      </view>
+    </view>
+  </view>
+
+  <button class="submit-button" type="primary" bindtap="goCreate">新增地址</button>
+</view>

@@ -1,0 +1,132 @@
+.page {
+  min-height: 100vh;
+  padding: 40rpx 32rpx 60rpx;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top right, rgba(31, 157, 85, 0.18), transparent 32%),
+    #f4f7f2;
+}
+
+.hero {
+  padding: 48rpx 40rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(135deg, #173b2f, #2f855a);
+  color: #ffffff;
+}
+
+.hero-title {
+  font-size: 44rpx;
+  font-weight: 600;
+}
+
+.hero-desc {
+  margin-top: 16rpx;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.section-card {
+  margin-top: 28rpx;
+  padding: 40rpx 32rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 48rpx rgba(16, 24, 40, 0.08);
+}
+
+.empty {
+  text-align: center;
+}
+
+.section-head,
+.account-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.section-desc,
+.section-link,
+.state-text {
+  margin-top: 12rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+}
+
+.section-link {
+  margin-top: 0;
+  color: #1f9d55;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.category-chip {
+  padding: 28rpx 24rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #f2f8f3, #ebf4ee);
+}
+
+.category-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #173b2f;
+}
+
+.category-code {
+  margin-top: 10rpx;
+  color: #5f6c7b;
+  font-size: 24rpx;
+}
+
+.product-list {
+  display: grid;
+  gap: 24rpx;
+  margin-top: 28rpx;
+}
+
+.account-card {
+  margin-top: 28rpx;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: #edf2f7;
+  flex-shrink: 0;
+}
+
+.nickname {
+  margin-top: 24rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.empty-title,
+.meta {
+  margin-top: 16rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.primary-button {
+  margin-top: 40rpx;
+  border-radius: 999rpx;
+  background: #1f9d55;
+}
+
+.ghost-button {
+  margin-top: 20rpx;
+  border-radius: 999rpx;
+}

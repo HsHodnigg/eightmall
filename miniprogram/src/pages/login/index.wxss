@@ -22,3 +22,11 @@
   color: #666666;
   line-height: 1.6;
 }
+
+.login-button {
+  margin-top: 48rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
+  background: #1f9d55;
+}

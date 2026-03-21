@@ -1,0 +1,55 @@
+<view class="page">
+  <view class="state-card" wx:if="{{loading}}">购物车加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+  <view class="state-card" wx:if="{{!loading && cart && !cart.items.length}}">购物车还是空的，先去挑几件商品吧。</view>
+
+  <block wx:if="{{cart && cart.items.length}}">
+    <view class="cart-list">
+      <view class="cart-card" wx:for="{{cart.items}}" wx:key="productId">
+        <view class="select-col" data-product-id="{{item.productId}}" data-selected="{{item.selected}}" bindtap="handleToggleItem">
+          <view class="checkbox {{item.selected ? 'checkbox-on' : ''}}"></view>
+        </view>
+        <image
+          class="cover"
+          src="{{item.product.coverImage}}"
+          mode="aspectFill"
+          data-product-id="{{item.productId}}"
+          bindtap="goDetail"
+        ></image>
+        <view class="content">
+          <view class="title" data-product-id="{{item.productId}}" bindtap="goDetail">{{item.product.name}}</view>
+          <view class="meta">{{item.product.subtitleText}}</view>
+          <view class="price-row">
+            <view class="price">{{item.product.displayPriceText}}</view>
+            <view class="subtotal">小计：{{item.subtotalAmountText}}</view>
+          </view>
+          <view class="action-row">
+            <view class="quantity-box">
+              <button class="qty-btn" data-product-id="{{item.productId}}" data-quantity="{{item.quantity}}" bindtap="handleDecrease">-</button>
+              <view class="qty-value">{{item.quantity}}</view>
+              <button class="qty-btn" data-product-id="{{item.productId}}" data-quantity="{{item.quantity}}" bindtap="handleIncrease">+</button>
+            </view>
+            <view class="delete-link" data-product-id="{{item.productId}}" bindtap="handleDelete">删除</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bar-space"></view>
+
+    <view class="settlement-bar">
+      <view class="bar-left" bindtap="handleSelectAll">
+        <view class="checkbox {{cart.allSelected ? 'checkbox-on' : ''}}"></view>
+        <view class="select-all">全选</view>
+      </view>
+      <view class="bar-center">
+        <view class="total-label">合计：{{cart.selectedAmountText}}</view>
+        <view class="bar-note" wx:if="{{cart.selectedQuoteItemCount}}">含 {{cart.selectedQuoteItemCount}} 件待报价商品</view>
+        <view class="bar-note" wx:else>已选 {{cart.selectedItemCount}} 件商品</view>
+      </view>
+      <button class="checkout-btn" type="primary" loading="{{actionLoading}}" disabled="{{actionLoading}}" bindtap="handleCheckout">
+        结算
+      </button>
+    </view>
+  </block>
+</view>

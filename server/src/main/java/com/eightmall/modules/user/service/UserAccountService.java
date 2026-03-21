@@ -89,6 +89,7 @@ public class UserAccountService {
     private AppUserProfileResponse toProfile(UserEntity user) {
         AppUserProfileResponse profile = new AppUserProfileResponse();
         profile.setId(user.getId());
+        profile.setOpenId(user.getOpenId());
         profile.setNickname(user.getNickname());
         profile.setAvatar(user.getAvatar());
         profile.setPhone(user.getPhone());

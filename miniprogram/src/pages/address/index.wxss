@@ -1,0 +1,90 @@
+.page {
+  min-height: 100vh;
+  padding: 32rpx 24rpx 60rpx;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top left, rgba(31, 157, 85, 0.14), transparent 26%),
+    #f4f7f2;
+}
+
+.hero,
+.state-card,
+.address-card {
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 48rpx rgba(16, 24, 40, 0.08);
+}
+
+.hero,
+.state-card,
+.address-card {
+  padding: 28rpx 24rpx;
+}
+
+.hero-title {
+  font-size: 38rpx;
+  font-weight: 600;
+}
+
+.hero-desc,
+.state-card,
+.address-line,
+.phone {
+  margin-top: 12rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+}
+
+.state-card,
+.address-list,
+.submit-button {
+  margin-top: 24rpx;
+}
+
+.address-list {
+  display: grid;
+  gap: 20rpx;
+}
+
+.address-head,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.receiver {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2933;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 16rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: #edf7f0;
+  color: #1f9d55;
+  font-size: 24rpx;
+}
+
+.actions {
+  margin-top: 24rpx;
+  justify-content: flex-start;
+}
+
+.ghost-button,
+.primary-button,
+.submit-button {
+  border-radius: 999rpx;
+}
+
+.danger-button {
+  color: #c05621;
+}
+
+.submit-button {
+  background: #1f9d55;
+}

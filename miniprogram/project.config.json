@@ -1,5 +1,5 @@
 {
-  "appid": "touristappid",
+  "appid": "wx37793f4e6d102fa0",
   "projectname": "EightMall",
   "compileType": "miniprogram",
   "libVersion": "trial",
@@ -13,6 +13,29 @@
     "urlCheck": false,
     "coverView": true,
     "checkInvalidKey": true,
-    "uploadWithSourceMap": true
-  }
+    "uploadWithSourceMap": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
 }

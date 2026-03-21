@@ -1,0 +1,161 @@
+.page {
+  min-height: 100vh;
+  padding: 24rpx 24rpx 180rpx;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top left, rgba(31, 157, 85, 0.14), transparent 26%),
+    #f4f7f2;
+}
+
+.state-card,
+.cart-card,
+.settlement-bar {
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 48rpx rgba(16, 24, 40, 0.08);
+}
+
+.state-card {
+  margin-top: 20rpx;
+  padding: 32rpx 28rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+}
+
+.cart-list {
+  display: grid;
+  gap: 20rpx;
+}
+
+.cart-card {
+  display: flex;
+  gap: 20rpx;
+  padding: 24rpx;
+  align-items: flex-start;
+}
+
+.select-col {
+  padding-top: 36rpx;
+}
+
+.checkbox {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  border: 4rpx solid #c8d0d8;
+  box-sizing: border-box;
+}
+
+.checkbox-on {
+  border-color: #1f9d55;
+  background: #1f9d55;
+}
+
+.cover {
+  width: 168rpx;
+  height: 168rpx;
+  border-radius: 22rpx;
+  background: #edf2f7;
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2933;
+  line-height: 1.5;
+}
+
+.meta,
+.subtotal,
+.bar-note {
+  margin-top: 10rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+}
+
+.price-row,
+.action-row,
+.quantity-box,
+.settlement-bar,
+.bar-left {
+  display: flex;
+  align-items: center;
+}
+
+.price-row,
+.action-row,
+.settlement-bar {
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.price {
+  margin-top: 18rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f9d55;
+}
+
+.quantity-box {
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.qty-btn {
+  width: 68rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  padding: 0;
+  border-radius: 18rpx;
+  background: #edf4ef;
+}
+
+.qty-value {
+  min-width: 56rpx;
+  text-align: center;
+}
+
+.delete-link {
+  margin-top: 18rpx;
+  color: #c05621;
+}
+
+.bar-space {
+  height: 32rpx;
+}
+
+.settlement-bar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 24rpx;
+  padding: 20rpx 24rpx;
+}
+
+.bar-left {
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.bar-center {
+  flex: 1;
+  min-width: 0;
+}
+
+.select-all,
+.total-label {
+  font-weight: 600;
+  color: #1f2933;
+}
+
+.checkout-btn {
+  width: 180rpx;
+  border-radius: 999rpx;
+  background: #1f9d55;
+}
