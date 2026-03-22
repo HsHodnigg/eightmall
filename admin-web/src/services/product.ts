@@ -4,6 +4,8 @@ import type { CategoryItem } from "@/services/category";
 export type ProductStatus = "draft" | "published" | "unpublished";
 export type PriceMode = "fixed" | "quote";
 export type CustomMode = "none" | "optional" | "required";
+export type ProductType = "standard" | "custom";
+export type PriceDisplayMode = "fixed" | "starting_from" | "quote";
 
 export interface ProductItem {
   id: number;
@@ -25,6 +27,13 @@ export interface ProductItem {
   supportsCustom: boolean;
   customMode: CustomMode;
   needManualConfirm: boolean;
+  productType: ProductType;
+  priceDisplayMode: PriceDisplayMode;
+  measureRequired: boolean;
+  installRequired: boolean;
+  consultationEnabled: boolean;
+  customFormConfig: string | null;
+  allowedActions: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -33,6 +42,7 @@ export interface ProductListParams {
   keyword?: string;
   categoryId?: number;
   status?: ProductStatus;
+  productType?: ProductType;
   page?: number;
   pageSize?: number;
 }
@@ -62,6 +72,12 @@ export interface ProductPayload {
   supportsCustom: boolean;
   customMode: CustomMode;
   needManualConfirm: boolean;
+  productType?: ProductType;
+  priceDisplayMode?: PriceDisplayMode;
+  measureRequired?: boolean;
+  installRequired?: boolean;
+  consultationEnabled?: boolean;
+  customFormConfig?: string;
 }
 
 export interface FileUploadResult {

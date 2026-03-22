@@ -11,6 +11,9 @@ public class AdminProductQueryRequest extends PageRequest {
     @Pattern(regexp = "draft|published|unpublished", message = "商品状态不合法")
     private String status;
 
+    @Pattern(regexp = "standard|custom", message = "商品类型不合法")
+    private String productType;
+
     public String getKeyword() {
         return keyword;
     }
@@ -33,5 +36,13 @@ public class AdminProductQueryRequest extends PageRequest {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getProductType() {
+        return productType;
+    }
+
+    public void setProductType(String productType) {
+        this.productType = productType;
     }
 }

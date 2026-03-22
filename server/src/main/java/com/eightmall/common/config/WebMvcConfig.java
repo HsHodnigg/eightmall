@@ -4,7 +4,9 @@ import com.eightmall.common.security.AdminAuthInterceptor;
 import com.eightmall.common.security.AppAuthInterceptor;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -42,5 +44,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
         Path uploadPath = Paths.get(uploadProperties.getDir()).toAbsolutePath().normalize();
         registry.addResourceHandler(uploadProperties.getPublicPath() + "/**")
                 .addResourceLocations("file:" + uploadPath + "/");
+    }
+
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
     }
 }

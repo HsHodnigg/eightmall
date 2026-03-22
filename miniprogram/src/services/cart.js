@@ -10,12 +10,20 @@ const request_1 = require("../utils/request");
 const product_1 = require("../utils/product");
 const catalog_1 = require("./catalog");
 function normalizeCartState(state) {
-    const items = state.items.map((item) => ({
-        ...item,
-        subtotalAmountText: item.product.priceMode === "quote" || item.product.displayPrice <= 0
-            ? "待确认"
-            : (0, product_1.formatPrice)(item.subtotalAmount),
-    }));
+    const items = state.items.map((item) => {
+        var _a;
+        return ({
+            ...item,
+            product: {
+                ...item.product,
+                coverImage: (0, request_1.resolveAssetUrl)(item.product.coverImage),
+                images: ((_a = item.product.images) === null || _a === void 0 ? void 0 : _a.map(request_1.resolveAssetUrl)) || [],
+            },
+            subtotalAmountText: item.product.priceMode === "quote" || item.product.displayPrice <= 0
+                ? "待确认"
+                : (0, product_1.formatPrice)(item.subtotalAmount),
+        });
+    });
     return {
         ...state,
         items,

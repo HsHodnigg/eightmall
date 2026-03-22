@@ -1,11 +1,16 @@
 import type { CartAddPayload, CartState, CartUpdatePayload } from "../types/cart";
-import { request } from "../utils/request";
+import { request, resolveAssetUrl } from "../utils/request";
 import { formatAmount, formatPrice } from "../utils/product";
 import { fetchProductDetail } from "./catalog";
 
 function normalizeCartState(state: CartState): CartState {
   const items = state.items.map((item) => ({
     ...item,
+    product: {
+      ...item.product,
+      coverImage: resolveAssetUrl(item.product.coverImage),
+      images: item.product.images?.map(resolveAssetUrl) || [],
+    },
     subtotalAmountText:
       item.product.priceMode === "quote" || item.product.displayPrice <= 0
         ? "待确认"

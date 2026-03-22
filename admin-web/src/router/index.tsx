@@ -5,6 +5,7 @@ import DashboardPage from "@/pages/dashboard";
 import CategoriesPage from "@/pages/categories";
 import ProductsPage from "@/pages/products";
 import OrdersPage from "@/pages/orders";
+import SettingsPage from "@/pages/settings";
 import { AuthGuard } from "@/router/guard";
 
 export const router = createBrowserRouter([
@@ -35,6 +36,10 @@ export const router = createBrowserRouter([
       {
         path: "orders",
         element: <OrdersPage />,
+      },
+      {
+        path: "settings",
+        element: <SettingsPage />,
       },
     ],
   },

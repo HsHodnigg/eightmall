@@ -1,22 +1,37 @@
 package com.eightmall.modules.category.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDateTime;
 
 /**
  * 商品分类实体。
- *
- * 当前阶段使用内存存储三条固定分类，后续可平滑替换为数据库实体。
  */
+@TableName("categories")
 public class CategoryEntity {
 
+    @TableId(type = IdType.AUTO)
     private Long id;
+
     private String name;
+
     private String code;
+
     private Integer sort;
+
     private String status;
+
+    @TableField("isFixed")
     private Boolean fixed;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
+
+    private LocalDateTime deletedAt;
 
     public Long getId() {
         return id;
@@ -80,5 +95,13 @@ public class CategoryEntity {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 }

@@ -16,6 +16,9 @@ Page({
         product: null,
         quantity: 1,
         currentImage: 0,
+        isStandardProduct: true,
+        priceText: "",
+        serviceTags: [],
     },
     onLoad(options) {
         const productId = options.id ? Number(options.id) : 0;
@@ -35,10 +38,16 @@ Page({
         });
         try {
             const product = await (0, catalog_1.fetchProductDetail)(productId);
+            const isStandardProduct = product.productType !== "custom";
+            const priceText = this.formatPrice(product);
+            const serviceTags = this.buildServiceTags(product);
             this.setData({
                 loading: false,
                 product,
                 currentImage: 0,
+                isStandardProduct,
+                priceText,
+                serviceTags,
             });
             wx.setNavigationBarTitle({
                 title: product.name,
@@ -50,6 +59,27 @@ Page({
                 error: error instanceof Error ? error.message : "商品加载失败",
             });
         }
+    },
+    formatPrice(product) {
+        const priceDisplayMode = product.priceDisplayMode || "fixed";
+        const price = (product.displayPrice / 100).toFixed(2);
+        if (priceDisplayMode === "quote") {
+            return "价格面议";
+        }
+        if (priceDisplayMode === "starting_from") {
+            return `¥${price}起`;
+        }
+        return `¥${price}`;
+    },
+    buildServiceTags(product) {
+        const tags = [];
+        if (product.measureRequired) {
+            tags.push("需上门量尺");
+        }
+        if (product.installRequired) {
+            tags.push("包安装");
+        }
+        return tags;
     },
     ensureProduct() {
         if (!this.data.product) {
@@ -134,6 +164,26 @@ Page({
             title: "联系商家",
             content: `可先围绕“${product.name}”咨询尺寸、材质、交期和安装方式。`,
             showCancel: false,
+        });
+    },
+    handleGetQuote() {
+        const product = this.ensureProduct();
+        if (!product) {
+            return;
+        }
+        wx.showToast({
+            title: "功能即将上线",
+            icon: "none",
+        });
+    },
+    handleBookMeasure() {
+        const product = this.ensureProduct();
+        if (!product) {
+            return;
+        }
+        wx.showToast({
+            title: "功能即将上线",
+            icon: "none",
         });
     },
     goCustomParams() {

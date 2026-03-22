@@ -1,5 +1,6 @@
 package com.eightmall.modules.admin.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.eightmall.common.config.EightMallAdminProperties;
 import com.eightmall.common.config.EightMallAuthProperties;
 import com.eightmall.common.exception.UnauthorizedException;
@@ -11,13 +12,13 @@ import com.eightmall.modules.admin.dto.AdminLoginRequest;
 import com.eightmall.modules.admin.dto.AdminLoginResponse;
 import com.eightmall.modules.admin.dto.AdminProfileResponse;
 import com.eightmall.modules.admin.entity.AdminUserEntity;
+import com.eightmall.modules.admin.mapper.AdminUserMapper;
 import jakarta.annotation.PostConstruct;
-import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 @Service
 /**
@@ -29,40 +30,49 @@ public class AdminAccountService {
 
     private static final Logger log = LoggerFactory.getLogger(AdminAccountService.class);
 
-    private final Map<String, AdminUserEntity> adminsByAccount = new ConcurrentHashMap<>();
-    private final Map<Long, AdminUserEntity> adminsById = new ConcurrentHashMap<>();
+    private final AdminUserMapper adminUserMapper;
     private final EightMallAdminProperties adminProperties;
     private final EightMallAuthProperties authProperties;
     private final TokenService tokenService;
 
     public AdminAccountService(
+            AdminUserMapper adminUserMapper,
             EightMallAdminProperties adminProperties,
             EightMallAuthProperties authProperties,
             TokenService tokenService
     ) {
+        this.adminUserMapper = adminUserMapper;
         this.adminProperties = adminProperties;
         this.authProperties = authProperties;
         this.tokenService = tokenService;
     }
 
     /**
-     * 启动时初始化默认管理员账号。
+     * 启动时初始化默认管理员账号（如果数据库中不存在）。
      */
     @PostConstruct
     public void init() {
+        String defaultAccount = adminProperties.getDefaultAccount();
+        LambdaQueryWrapper<AdminUserEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AdminUserEntity::getAccount, defaultAccount);
+        AdminUserEntity existingAdmin = adminUserMapper.selectOne(wrapper);
+        
+        if (existingAdmin != null) {
+            log.info("default admin account already exists, account={}", defaultAccount);
+            return;
+        }
+        
         LocalDateTime now = LocalDateTime.now();
         AdminUserEntity admin = new AdminUserEntity();
-        admin.setId(1L);
         admin.setName("系统管理员");
-        admin.setAccount(adminProperties.getDefaultAccount());
+        admin.setAccount(defaultAccount);
         admin.setPasswordHash(PasswordUtils.sha256(adminProperties.getDefaultPassword()));
         admin.setLoginType("password");
         admin.setStatus("active");
         admin.setCreatedAt(now);
         admin.setUpdatedAt(now);
-        adminsByAccount.put(admin.getAccount(), admin);
-        adminsById.put(admin.getId(), admin);
-        log.info("initialized default admin account, account={}", admin.getAccount());
+        adminUserMapper.insert(admin);
+        log.info("initialized default admin account, account={}, id={}", admin.getAccount(), admin.getId());
     }
 
     /**
@@ -74,12 +84,19 @@ public class AdminAccountService {
                     request.getAccount(), request.getLoginType());
             throw new UnauthorizedException("当前仅支持账号密码登录");
         }
-        AdminUserEntity admin = adminsByAccount.get(request.getAccount());
+        
+        LambdaQueryWrapper<AdminUserEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AdminUserEntity::getAccount, request.getAccount());
+        AdminUserEntity admin = adminUserMapper.selectOne(wrapper);
+        
         if (admin == null || !PasswordUtils.matches(request.getPassword(), admin.getPasswordHash())) {
             log.warn("admin login failed, account={}", request.getAccount());
             throw new UnauthorizedException("账号或密码错误");
         }
+        
         admin.setLastLoginAt(LocalDateTime.now());
+        adminUserMapper.updateById(admin);
+        
         String token = tokenService.generateToken(
                 admin.getId(),
                 AuthRole.ADMIN,
@@ -94,7 +111,7 @@ public class AdminAccountService {
      * 查询当前登录管理员信息。
      */
     public AdminProfileResponse getCurrentAdmin(AuthUser authUser) {
-        AdminUserEntity admin = adminsById.get(authUser.getId());
+        AdminUserEntity admin = adminUserMapper.selectById(authUser.getId());
         return admin == null ? null : toProfile(admin);
     }
 

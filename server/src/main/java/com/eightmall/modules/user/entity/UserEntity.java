@@ -1,23 +1,36 @@
 package com.eightmall.modules.user.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDateTime;
 
 /**
- * 用户实体占位对象。
- *
- * 当前阶段使用内存存储模拟用户体系，后续可替换为数据库实体。
+ * 用户实体。
  */
+@TableName("users")
 public class UserEntity {
 
+    @TableId(type = IdType.AUTO)
     private Long id;
+
     private String openId;
+
     private String unionId;
+
     private String nickname;
+
     private String avatar;
+
     private String phone;
+
     private String status;
+
     private LocalDateTime lastLoginAt;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
 
     public Long getId() {

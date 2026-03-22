@@ -1,5 +1,7 @@
 package com.eightmall.modules.product.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.eightmall.common.constants.ApiCode;
 import com.eightmall.common.exception.BusinessException;
 import com.eightmall.common.model.PageResponse;
@@ -11,93 +13,105 @@ import com.eightmall.modules.product.dto.AdminProductSaveRequest;
 import com.eightmall.modules.product.dto.AppProductQueryRequest;
 import com.eightmall.modules.product.dto.ProductResponse;
 import com.eightmall.modules.product.entity.ProductEntity;
-import jakarta.annotation.PostConstruct;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import com.eightmall.modules.product.mapper.ProductMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ProductService {
 
     private static final Logger log = LoggerFactory.getLogger(ProductService.class);
 
-    private final Map<Long, ProductEntity> products = new ConcurrentHashMap<>();
-    private final AtomicLong productIdGenerator = new AtomicLong(1000L);
+    private final ProductMapper productMapper;
     private final CategoryService categoryService;
 
-    public ProductService(CategoryService categoryService) {
+    public ProductService(ProductMapper productMapper, CategoryService categoryService) {
+        this.productMapper = productMapper;
         this.categoryService = categoryService;
     }
 
-    @PostConstruct
-    public void init() {
-        create(buildDemoProduct(
-                1L,
-                "北欧餐边柜",
-                "适合客餐厅一体空间",
-                "/uploads/demo-cabinet-cover.png",
-                "大容量分区收纳，颜值与实用兼顾。",
-                299900,
-                329900,
-                30
-        ));
-        create(buildDemoProduct(
-                2L,
-                "落地展示架",
-                "轻量层板结构，适合玄关和客厅",
-                "/uploads/demo-shelf-cover.png",
-                "高频取放更顺手，兼顾陈列与收纳。",
-                159900,
-                199900,
-                20
-        ));
-        create(buildDemoProduct(
-                3L,
-                "玄关定制收纳组合",
-                "支持按户型定制尺寸与布局",
-                "/uploads/demo-custom-cover.png",
-                "适合异形空间，按需求组合开放格与封闭柜。",
-                0,
-                null,
-                10
-        ));
-    }
-
     public PageResponse<ProductResponse> listForAdmin(AdminProductQueryRequest request) {
-        List<ProductResponse> all = products.values()
-                .stream()
-                .filter(product -> matchesKeyword(product, request.getKeyword()))
-                .filter(product -> request.getCategoryId() == null || Objects.equals(product.getCategoryId(), request.getCategoryId()))
-                .filter(product -> request.getStatus() == null || request.getStatus().isBlank()
-                        || request.getStatus().equals(product.getStatus()))
-                .sorted(Comparator.comparing(ProductEntity::getSort).reversed()
-                        .thenComparing(ProductEntity::getUpdatedAt).reversed()
-                        .thenComparing(ProductEntity::getId).reversed())
+        Page<ProductEntity> page = new Page<>(request.getPage(), request.getPageSize());
+        LambdaQueryWrapper<ProductEntity> wrapper = new LambdaQueryWrapper<>();
+        
+        // 过滤已删除
+        wrapper.isNull(ProductEntity::getDeletedAt);
+        
+        // 按关键字搜索
+        if (request.getKeyword() != null && !request.getKeyword().isBlank()) {
+            String keyword = request.getKeyword().trim();
+            wrapper.and(w -> w.like(ProductEntity::getName, keyword)
+                    .or().like(ProductEntity::getSubtitle, keyword)
+                    .or().like(ProductEntity::getSummary, keyword));
+        }
+        
+        // 按分类过滤
+        if (request.getCategoryId() != null) {
+            wrapper.eq(ProductEntity::getCategoryId, request.getCategoryId());
+        }
+        
+        // 按状态过滤
+        if (request.getStatus() != null && !request.getStatus().isBlank()) {
+            wrapper.eq(ProductEntity::getStatus, request.getStatus());
+        }
+        
+        // 按商品类型过滤
+        if (request.getProductType() != null && !request.getProductType().isBlank()) {
+            wrapper.eq(ProductEntity::getProductType, request.getProductType());
+        }
+        
+        // 排序：sort DESC, updatedAt DESC, id DESC
+        wrapper.orderByDesc(ProductEntity::getSort)
+                .orderByDesc(ProductEntity::getUpdatedAt)
+                .orderByDesc(ProductEntity::getId);
+        
+        Page<ProductEntity> resultPage = productMapper.selectPage(page, wrapper);
+        List<ProductResponse> items = resultPage.getRecords().stream()
                 .map(this::toResponse)
                 .toList();
-        return paginate(all, request.getPage(), request.getPageSize());
+        
+        return PageResponse.of(items, resultPage.getTotal(), request.getPage(), request.getPageSize());
     }
 
     public PageResponse<ProductResponse> listForApp(AppProductQueryRequest request) {
-        List<ProductResponse> all = products.values()
-                .stream()
-                .filter(product -> "published".equals(product.getStatus()))
-                .filter(product -> matchesKeyword(product, request.getKeyword()))
-                .filter(product -> request.getCategoryId() == null || Objects.equals(product.getCategoryId(), request.getCategoryId()))
-                .sorted(Comparator.comparing(ProductEntity::getSort).reversed()
-                        .thenComparing(ProductEntity::getUpdatedAt).reversed()
-                        .thenComparing(ProductEntity::getId).reversed())
+        Page<ProductEntity> page = new Page<>(request.getPage(), request.getPageSize());
+        LambdaQueryWrapper<ProductEntity> wrapper = new LambdaQueryWrapper<>();
+        
+        // 只查询已发布且未删除的商品
+        wrapper.eq(ProductEntity::getStatus, "published")
+                .isNull(ProductEntity::getDeletedAt);
+        
+        // 按关键字搜索
+        if (request.getKeyword() != null && !request.getKeyword().isBlank()) {
+            String keyword = request.getKeyword().trim();
+            wrapper.and(w -> w.like(ProductEntity::getName, keyword)
+                    .or().like(ProductEntity::getSubtitle, keyword)
+                    .or().like(ProductEntity::getSummary, keyword));
+        }
+        
+        // 按分类过滤
+        if (request.getCategoryId() != null) {
+            wrapper.eq(ProductEntity::getCategoryId, request.getCategoryId());
+        }
+        
+        // 排序
+        wrapper.orderByDesc(ProductEntity::getSort)
+                .orderByDesc(ProductEntity::getUpdatedAt)
+                .orderByDesc(ProductEntity::getId);
+        
+        Page<ProductEntity> resultPage = productMapper.selectPage(page, wrapper);
+        List<ProductResponse> items = resultPage.getRecords().stream()
                 .map(this::toResponse)
                 .toList();
-        return paginate(all, request.getPage(), request.getPageSize());
+        
+        return PageResponse.of(items, resultPage.getTotal(), request.getPage(), request.getPageSize());
     }
 
     public ProductResponse getForAdmin(Long id) {
@@ -116,11 +130,10 @@ public class ProductService {
         validateRequest(request);
         LocalDateTime now = LocalDateTime.now();
         ProductEntity entity = new ProductEntity();
-        entity.setId(productIdGenerator.incrementAndGet());
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
         fillEntity(entity, request);
-        products.put(entity.getId(), entity);
+        productMapper.insert(entity);
         log.info("product created, productId={}, categoryId={}, name={}, status={}, priceMode={}, displayPrice={}",
                 entity.getId(), entity.getCategoryId(), entity.getName(), entity.getStatus(), entity.getPriceMode(), entity.getDisplayPrice());
         return toResponse(entity);
@@ -133,6 +146,7 @@ public class ProductService {
         Integer previousPrice = entity.getDisplayPrice();
         fillEntity(entity, request);
         entity.setUpdatedAt(LocalDateTime.now());
+        productMapper.updateById(entity);
         log.info("product updated, productId={}, categoryId={}, name={}, status={} -> {}, displayPrice={} -> {}",
                 entity.getId(), entity.getCategoryId(), entity.getName(),
                 previousStatus, entity.getStatus(), previousPrice, entity.getDisplayPrice());
@@ -144,6 +158,7 @@ public class ProductService {
         String previousStatus = entity.getStatus();
         entity.setStatus("published");
         entity.setUpdatedAt(LocalDateTime.now());
+        productMapper.updateById(entity);
         log.info("product published, productId={}, name={}, status={} -> {}",
                 entity.getId(), entity.getName(), previousStatus, entity.getStatus());
         return toResponse(entity);
@@ -154,17 +169,18 @@ public class ProductService {
         String previousStatus = entity.getStatus();
         entity.setStatus("unpublished");
         entity.setUpdatedAt(LocalDateTime.now());
+        productMapper.updateById(entity);
         log.info("product unpublished, productId={}, name={}, status={} -> {}",
                 entity.getId(), entity.getName(), previousStatus, entity.getStatus());
         return toResponse(entity);
     }
 
     public Boolean delete(Long id) {
-        ProductEntity removed = products.remove(id);
-        if (removed == null) {
-            throw new BusinessException(ApiCode.NOT_FOUND, "商品不存在");
-        }
-        log.info("product deleted, productId={}, categoryId={}, name={}", removed.getId(), removed.getCategoryId(), removed.getName());
+        ProductEntity entity = getById(id);
+        entity.setDeletedAt(LocalDateTime.now());
+        entity.setUpdatedAt(entity.getDeletedAt());
+        productMapper.updateById(entity);
+        log.info("product deleted, productId={}, categoryId={}, name={}", entity.getId(), entity.getCategoryId(), entity.getName());
         return true;
     }
 
@@ -186,37 +202,17 @@ public class ProductService {
         if (!"enabled".equals(category.getStatus())) {
             throw new BusinessException(ApiCode.BAD_REQUEST, "所选分类不可用");
         }
-    }
-
-    private AdminProductSaveRequest buildDemoProduct(
-            Long categoryId,
-            String name,
-            String subtitle,
-            String coverImage,
-            String summary,
-            Integer displayPrice,
-            Integer originalPrice,
-            Integer sort
-    ) {
-        AdminProductSaveRequest request = new AdminProductSaveRequest();
-        request.setCategoryId(categoryId);
-        request.setName(name);
-        request.setSubtitle(subtitle);
-        request.setCoverImage(coverImage);
-        request.setImages(List.of(coverImage));
-        request.setSummary(summary);
-        request.setDescription("演示商品，用于打通后台商品管理与小程序浏览体验。");
-        request.setDetailHtml("<p>演示商品详情，可在后台继续编辑。</p>");
-        request.setBaseSpecs(List.of("材质：演示配置", "备注：可继续补充"));
-        request.setDisplayPrice(displayPrice);
-        request.setOriginalPrice(originalPrice);
-        request.setPriceMode(displayPrice != null && displayPrice > 0 ? "fixed" : "quote");
-        request.setStatus("published");
-        request.setSort(sort);
-        request.setSupportsCustom(Objects.equals(categoryId, 3L));
-        request.setCustomMode(Objects.equals(categoryId, 3L) ? "manual" : "none");
-        request.setNeedManualConfirm(Objects.equals(categoryId, 3L));
-        return request;
+        
+        // T19: 商品类型和价格展示模式校验
+        String productType = request.getProductType() != null ? request.getProductType() : "standard";
+        String priceDisplayMode = request.getPriceDisplayMode() != null ? request.getPriceDisplayMode() : "fixed";
+        
+        if ("standard".equals(productType) && !"fixed".equals(priceDisplayMode)) {
+            throw new BusinessException(ApiCode.BAD_REQUEST, "标准商品的价格展示模式必须为 fixed");
+        }
+        if ("custom".equals(productType) && "fixed".equals(priceDisplayMode)) {
+            throw new BusinessException(ApiCode.BAD_REQUEST, "定制商品的价格展示模式不能为 fixed，应为 starting_from 或 quote");
+        }
     }
 
     private void fillEntity(ProductEntity entity, AdminProductSaveRequest request) {
@@ -237,6 +233,14 @@ public class ProductService {
         entity.setSupportsCustom(request.getSupportsCustom());
         entity.setCustomMode(request.getCustomMode());
         entity.setNeedManualConfirm(request.getNeedManualConfirm());
+        
+        // T19: 商品双模式字段
+        entity.setProductType(request.getProductType() != null ? request.getProductType() : "standard");
+        entity.setPriceDisplayMode(request.getPriceDisplayMode() != null ? request.getPriceDisplayMode() : "fixed");
+        entity.setMeasureRequired(request.getMeasureRequired() != null ? request.getMeasureRequired() : false);
+        entity.setInstallRequired(request.getInstallRequired() != null ? request.getInstallRequired() : false);
+        entity.setConsultationEnabled(request.getConsultationEnabled() != null ? request.getConsultationEnabled() : false);
+        entity.setCustomFormConfig(request.getCustomFormConfig());
     }
 
     private ProductResponse toResponse(ProductEntity entity) {
@@ -248,11 +252,11 @@ public class ProductService {
         response.setName(entity.getName());
         response.setSubtitle(entity.getSubtitle());
         response.setCoverImage(entity.getCoverImage());
-        response.setImages(new ArrayList<>(entity.getImages()));
+        response.setImages(entity.getImages() != null ? new ArrayList<>(entity.getImages()) : new ArrayList<>());
         response.setSummary(entity.getSummary());
         response.setDescription(entity.getDescription());
         response.setDetailHtml(entity.getDetailHtml());
-        response.setBaseSpecs(new ArrayList<>(entity.getBaseSpecs()));
+        response.setBaseSpecs(entity.getBaseSpecs() != null ? new ArrayList<>(entity.getBaseSpecs()) : new ArrayList<>());
         response.setDisplayPrice(entity.getDisplayPrice());
         response.setOriginalPrice(entity.getOriginalPrice());
         response.setPriceMode(entity.getPriceMode());
@@ -261,27 +265,39 @@ public class ProductService {
         response.setSupportsCustom(entity.getSupportsCustom());
         response.setCustomMode(entity.getCustomMode());
         response.setNeedManualConfirm(entity.getNeedManualConfirm());
+        
+        // T19: 商品双模式字段
+        String productType = entity.getProductType() != null ? entity.getProductType() : "standard";
+        response.setProductType(productType);
+        response.setPriceDisplayMode(entity.getPriceDisplayMode() != null ? entity.getPriceDisplayMode() : "fixed");
+        response.setMeasureRequired(entity.getMeasureRequired() != null ? entity.getMeasureRequired() : false);
+        response.setInstallRequired(entity.getInstallRequired() != null ? entity.getInstallRequired() : false);
+        response.setConsultationEnabled(entity.getConsultationEnabled() != null ? entity.getConsultationEnabled() : false);
+        response.setCustomFormConfig(entity.getCustomFormConfig());
+        
+        // T19: 设置 allowedActions
+        if ("standard".equals(productType)) {
+            response.setAllowedActions(Arrays.asList("add_to_cart", "buy_now"));
+        } else {
+            boolean consultationEnabled = entity.getConsultationEnabled() != null && entity.getConsultationEnabled();
+            if (consultationEnabled) {
+                response.setAllowedActions(Arrays.asList("get_quote", "contact_merchant", "book_measure"));
+            } else {
+                response.setAllowedActions(Arrays.asList("get_quote", "book_measure"));
+            }
+        }
+        
         response.setCreatedAt(entity.getCreatedAt());
         response.setUpdatedAt(entity.getUpdatedAt());
         return response;
     }
 
     private ProductEntity getById(Long id) {
-        ProductEntity entity = products.get(id);
-        if (entity == null) {
+        ProductEntity entity = productMapper.selectById(id);
+        if (entity == null || entity.getDeletedAt() != null) {
             throw new BusinessException(ApiCode.NOT_FOUND, "商品不存在");
         }
         return entity;
-    }
-
-    private boolean matchesKeyword(ProductEntity product, String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            return true;
-        }
-        String normalized = keyword.trim().toLowerCase();
-        return product.getName().toLowerCase().contains(normalized)
-                || (product.getSubtitle() != null && product.getSubtitle().toLowerCase().contains(normalized))
-                || (product.getSummary() != null && product.getSummary().toLowerCase().contains(normalized));
     }
 
     private List<String> cleanList(List<String> values) {
@@ -301,14 +317,5 @@ public class ProductService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
-    }
-
-    private PageResponse<ProductResponse> paginate(List<ProductResponse> items, int page, int pageSize) {
-        int fromIndex = Math.max((page - 1) * pageSize, 0);
-        if (fromIndex >= items.size()) {
-            return PageResponse.of(List.of(), items.size(), page, pageSize);
-        }
-        int toIndex = Math.min(fromIndex + pageSize, items.size());
-        return PageResponse.of(items.subList(fromIndex, toIndex), items.size(), page, pageSize);
     }
 }

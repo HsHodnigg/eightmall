@@ -33,9 +33,11 @@ import {
   uploadProductImage,
   type CustomMode,
   type PriceMode,
+  type PriceDisplayMode,
   type ProductItem,
   type ProductPayload,
   type ProductStatus,
+  type ProductType,
 } from "@/services/product";
 import { fenToYuan, joinMultilineText, splitMultilineText, yuanToFen } from "@/utils/product";
 
@@ -43,6 +45,7 @@ interface ProductFilterValues {
   keyword?: string;
   categoryId?: number;
   status?: ProductStatus;
+  productType?: ProductType;
 }
 
 interface ProductFormValues {
@@ -57,6 +60,12 @@ interface ProductFormValues {
   supportsCustom: boolean;
   customMode: CustomMode;
   needManualConfirm: boolean;
+  productType: ProductType;
+  priceDisplayMode: PriceDisplayMode;
+  measureRequired: boolean;
+  installRequired: boolean;
+  consultationEnabled: boolean;
+  customFormConfig?: string;
   summary?: string;
   description?: string;
   detailHtml?: string;
@@ -145,6 +154,11 @@ function ProductsPage() {
       customMode: "none",
       supportsCustom: false,
       needManualConfirm: false,
+      productType: "standard",
+      priceDisplayMode: "fixed",
+      measureRequired: false,
+      installRequired: false,
+      consultationEnabled: false,
       sort: 0,
       images: [],
       coverImage: "",
@@ -171,6 +185,12 @@ function ProductsPage() {
         supportsCustom: detail.supportsCustom,
         customMode: detail.customMode,
         needManualConfirm: detail.needManualConfirm,
+        productType: detail.productType ?? "standard",
+        priceDisplayMode: detail.priceDisplayMode ?? "fixed",
+        measureRequired: detail.measureRequired ?? false,
+        installRequired: detail.installRequired ?? false,
+        consultationEnabled: detail.consultationEnabled ?? false,
+        customFormConfig: detail.customFormConfig ?? undefined,
         summary: detail.summary ?? undefined,
         description: detail.description ?? undefined,
         detailHtml: detail.detailHtml ?? undefined,
@@ -214,6 +234,12 @@ function ProductsPage() {
         supportsCustom: values.supportsCustom,
         customMode: values.customMode,
         needManualConfirm: values.needManualConfirm,
+        productType: values.productType,
+        priceDisplayMode: values.priceDisplayMode,
+        measureRequired: values.measureRequired,
+        installRequired: values.installRequired,
+        consultationEnabled: values.consultationEnabled,
+        customFormConfig: values.customFormConfig,
       };
 
       setSubmitting(true);
@@ -316,6 +342,22 @@ function ProductsPage() {
       },
     },
     {
+      title: "商品类型",
+      dataIndex: "productType",
+      width: 120,
+      render: (value: ProductType, record: ProductItem) => (
+        <Space size={4} wrap>
+          {value === "custom" ? (
+            <Tag color="orange">定制商品</Tag>
+          ) : (
+            <Tag color="blue">标准商品</Tag>
+          )}
+          {record.measureRequired && <Tag color="green">需量尺</Tag>}
+          {record.installRequired && <Tag color="green">包安装</Tag>}
+        </Space>
+      ),
+    },
+    {
       title: "排序",
       dataIndex: "sort",
       width: 100,
@@ -354,17 +396,17 @@ function ProductsPage() {
         <Card title="商品筛选">
           <Form form={filterForm} layout="vertical">
             <Row gutter={16}>
-              <Col xs={24} md={8}>
+              <Col xs={24} md={6}>
                 <Form.Item label="关键词" name="keyword">
                   <Input placeholder="商品名称 / 副标题 / 摘要" allowClear />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={8}>
+              <Col xs={24} md={6}>
                 <Form.Item label="分类" name="categoryId">
                   <Select placeholder="全部分类" allowClear options={categoryOptions} />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={8}>
+              <Col xs={24} md={6}>
                 <Form.Item label="状态" name="status">
                   <Select
                     placeholder="全部状态"
@@ -373,6 +415,18 @@ function ProductsPage() {
                       { label: "草稿", value: "draft" },
                       { label: "上架中", value: "published" },
                       { label: "已下架", value: "unpublished" },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={6}>
+                <Form.Item label="商品类型" name="productType">
+                  <Select
+                    placeholder="全部类型"
+                    allowClear
+                    options={[
+                      { label: "标准商品", value: "standard" },
+                      { label: "定制商品", value: "custom" },
                     ]}
                   />
                 </Form.Item>
@@ -517,6 +571,101 @@ function ProductsPage() {
                 />
               </Form.Item>
             </Col>
+            <Col xs={24} md={8}>
+              <Form.Item label="商品类型" name="productType" rules={[{ required: true, message: "请选择商品类型" }]}>
+                <Select
+                  options={[
+                    { label: "标准商品", value: "standard" },
+                    { label: "定制商品", value: "custom" },
+                  ]}
+                  onChange={(value: ProductType) => {
+                    if (value === "standard") {
+                      productForm.setFieldsValue({
+                        priceDisplayMode: "fixed",
+                        measureRequired: false,
+                        installRequired: false,
+                        consultationEnabled: false,
+                      });
+                    } else {
+                      productForm.setFieldsValue({
+                        priceDisplayMode: "starting_from",
+                      });
+                    }
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={8}>
+              <Form.Item
+                label="价格展示模式"
+                name="priceDisplayMode"
+                rules={[
+                  { required: true, message: "请选择价格展示模式" },
+                  ({ getFieldValue }) => ({
+                    validator(_, value?: PriceDisplayMode) {
+                      const productType = getFieldValue("productType") as ProductType;
+                      if (productType === "standard" && value !== "fixed") {
+                        return Promise.reject(new Error("标准商品的价格展示模式必须为固定价"));
+                      }
+                      if (productType === "custom" && value === "fixed") {
+                        return Promise.reject(new Error("定制商品的价格展示模式不能为固定价"));
+                      }
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <Select
+                  options={[
+                    { label: "固定价", value: "fixed" },
+                    { label: "起步价", value: "starting_from" },
+                    { label: "面议报价", value: "quote" },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item noStyle shouldUpdate={(prev, curr) => prev.productType !== curr.productType}>
+            {({ getFieldValue }) => {
+              const productType = getFieldValue("productType") as ProductType;
+              if (productType !== "custom") return null;
+              return (
+                <>
+                  <Row gutter={16}>
+                  <Col xs={24} md={8}>
+                    <Form.Item label="需要量尺" name="measureRequired" valuePropName="checked">
+                      <Switch checkedChildren="是" unCheckedChildren="否" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item label="需要安装" name="installRequired" valuePropName="checked">
+                      <Switch checkedChildren="是" unCheckedChildren="否" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item label="展示咨询入口" name="consultationEnabled" valuePropName="checked">
+                      <Switch checkedChildren="是" unCheckedChildren="否" />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Row gutter={16}>
+                  <Col xs={24}>
+                    <Form.Item
+                      label="定制表单配置"
+                      name="customFormConfig"
+                      extra="用于配置定制商品的表单字段，JSON 格式，可留空"
+                    >
+                      <Input.TextArea rows={4} placeholder="JSON 格式的定制表单配置（选填）" />
+                    </Form.Item>
+                  </Col>
+                  </Row>
+                </>
+              );
+            }}
+          </Form.Item>
+
+          <Row gutter={16}>
             <Col xs={24} md={8}>
               <Form.Item label="支持定制" name="supportsCustom" valuePropName="checked">
                 <Switch checkedChildren="是" unCheckedChildren="否" />

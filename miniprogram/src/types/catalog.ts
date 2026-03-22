@@ -38,6 +38,13 @@ export interface ProductItem {
   supportsCustom: boolean;
   customMode: string;
   needManualConfirm: boolean;
+  productType: string;          // "standard" | "custom"
+  priceDisplayMode: string;     // "fixed" | "starting_from" | "quote"
+  measureRequired: boolean;
+  installRequired: boolean;
+  consultationEnabled: boolean;
+  customFormConfig: string | null;
+  allowedActions: string[];
   displayPriceText?: string;
   subtitleText?: string;
   descriptionText?: string;

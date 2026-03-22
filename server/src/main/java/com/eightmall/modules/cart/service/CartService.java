@@ -1,35 +1,37 @@
 package com.eightmall.modules.cart.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.eightmall.common.constants.ApiCode;
-import com.eightmall.common.service.PricingService;
 import com.eightmall.common.exception.BusinessException;
+import com.eightmall.common.service.PricingService;
 import com.eightmall.modules.cart.dto.AppCartAddRequest;
 import com.eightmall.modules.cart.dto.AppCartResponse;
 import com.eightmall.modules.cart.dto.AppCartUpdateRequest;
 import com.eightmall.modules.cart.dto.CartItemResponse;
 import com.eightmall.modules.cart.entity.CartItemEntity;
+import com.eightmall.modules.cart.mapper.CartItemMapper;
 import com.eightmall.modules.product.dto.ProductResponse;
 import com.eightmall.modules.product.service.ProductService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 
 @Service
 public class CartService {
 
     private static final Logger log = LoggerFactory.getLogger(CartService.class);
 
-    private final Map<Long, Map<Long, CartItemEntity>> cartsByUserId = new ConcurrentHashMap<>();
+    private final CartItemMapper cartItemMapper;
     private final ProductService productService;
     private final PricingService pricingService;
 
-    public CartService(ProductService productService, PricingService pricingService) {
+    public CartService(CartItemMapper cartItemMapper, ProductService productService, PricingService pricingService) {
+        this.cartItemMapper = cartItemMapper;
         this.productService = productService;
         this.pricingService = pricingService;
     }
@@ -41,20 +43,30 @@ public class CartService {
     public AppCartResponse addItem(Long userId, AppCartAddRequest request) {
         ProductResponse product = productService.getPublishedForApp(request.getProductId());
         LocalDateTime now = LocalDateTime.now();
-        Map<Long, CartItemEntity> cart = getOrCreateCart(userId);
-        CartItemEntity entity = cart.computeIfAbsent(product.getId(), key -> {
-            CartItemEntity created = new CartItemEntity();
-            created.setUserId(userId);
-            created.setProductId(product.getId());
-            created.setQuantity(0);
-            created.setSelected(true);
-            created.setCreatedAt(now);
-            created.setUpdatedAt(now);
-            return created;
-        });
-        entity.setQuantity(entity.getQuantity() + request.getQuantity());
-        entity.setSelected(true);
-        entity.setUpdatedAt(now);
+        
+        // 查找是否已存在该商品
+        LambdaQueryWrapper<CartItemEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CartItemEntity::getUserId, userId)
+                .eq(CartItemEntity::getProductId, product.getId());
+        CartItemEntity entity = cartItemMapper.selectOne(wrapper);
+        
+        if (entity == null) {
+            entity = new CartItemEntity();
+            entity.setUserId(userId);
+            entity.setProductId(product.getId());
+            entity.setQuantity(request.getQuantity());
+            entity.setSelected(true);
+            entity.setProductSnapshot("{}");
+            entity.setCreatedAt(now);
+            entity.setUpdatedAt(now);
+            cartItemMapper.insert(entity);
+        } else {
+            entity.setQuantity(entity.getQuantity() + request.getQuantity());
+            entity.setSelected(true);
+            entity.setUpdatedAt(now);
+            cartItemMapper.updateById(entity);
+        }
+        
         log.info("cart item added, userId={}, productId={}, quantity={}, totalQuantity={}",
                 userId, product.getId(), request.getQuantity(), entity.getQuantity());
         return buildCartResponse(userId);
@@ -66,6 +78,7 @@ public class CartService {
         }
         CartItemEntity entity = getExistingItem(userId, productId);
         productService.getPublishedForApp(productId);
+        
         Integer previousQuantity = entity.getQuantity();
         Boolean previousSelected = entity.getSelected();
         if (request.getQuantity() != null) {
@@ -75,32 +88,34 @@ public class CartService {
             entity.setSelected(request.getSelected());
         }
         entity.setUpdatedAt(LocalDateTime.now());
+        cartItemMapper.updateById(entity);
+        
         log.info("cart item updated, userId={}, productId={}, quantity={} -> {}, selected={} -> {}",
                 userId, productId, previousQuantity, entity.getQuantity(), previousSelected, entity.getSelected());
         return buildCartResponse(userId);
     }
 
     public AppCartResponse deleteItem(Long userId, Long productId) {
-        Map<Long, CartItemEntity> cart = cartsByUserId.get(userId);
-        CartItemEntity removed = cart == null ? null : cart.remove(productId);
-        if (removed == null) {
-            throw new BusinessException(ApiCode.NOT_FOUND, "购物车商品不存在");
-        }
-        log.info("cart item deleted, userId={}, productId={}, quantity={}", userId, productId, removed.getQuantity());
+        CartItemEntity entity = getExistingItem(userId, productId);
+        cartItemMapper.deleteById(entity.getId());
+        log.info("cart item deleted, userId={}, productId={}, quantity={}", userId, productId, entity.getQuantity());
         return buildCartResponse(userId);
     }
 
     public AppCartResponse selectAll(Long userId, Boolean selected) {
-        Map<Long, CartItemEntity> cart = cartsByUserId.get(userId);
+        LambdaQueryWrapper<CartItemEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CartItemEntity::getUserId, userId);
+        List<CartItemEntity> items = cartItemMapper.selectList(wrapper);
+        
+        LocalDateTime now = LocalDateTime.now();
         int affectedCount = 0;
-        if (cart != null) {
-            LocalDateTime now = LocalDateTime.now();
-            for (CartItemEntity item : cart.values()) {
-                item.setSelected(selected);
-                item.setUpdatedAt(now);
-                affectedCount++;
-            }
+        for (CartItemEntity item : items) {
+            item.setSelected(selected);
+            item.setUpdatedAt(now);
+            cartItemMapper.updateById(item);
+            affectedCount++;
         }
+        
         log.info("cart select all updated, userId={}, selected={}, affectedItems={}", userId, selected, affectedCount);
         return buildCartResponse(userId);
     }
@@ -115,33 +130,31 @@ public class CartService {
         if (productIds == null || productIds.isEmpty()) {
             return;
         }
-        Map<Long, CartItemEntity> cart = cartsByUserId.get(userId);
-        if (cart == null) {
-            return;
-        }
-        int removedCount = 0;
-        for (Long productId : productIds) {
-            if (cart.remove(productId) != null) {
-                removedCount++;
-            }
-        }
+        
+        LambdaQueryWrapper<CartItemEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CartItemEntity::getUserId, userId)
+                .in(CartItemEntity::getProductId, productIds);
+        int removedCount = cartItemMapper.delete(wrapper);
+        
         log.info("cart items removed after order creation, userId={}, removedCount={}", userId, removedCount);
     }
 
-    private Map<Long, CartItemEntity> getOrCreateCart(Long userId) {
-        return cartsByUserId.computeIfAbsent(userId, key -> new ConcurrentHashMap<>());
-    }
-
     private CartItemEntity getExistingItem(Long userId, Long productId) {
-        Map<Long, CartItemEntity> cart = cartsByUserId.get(userId);
-        if (cart == null || !cart.containsKey(productId)) {
+        LambdaQueryWrapper<CartItemEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CartItemEntity::getUserId, userId)
+                .eq(CartItemEntity::getProductId, productId);
+        CartItemEntity entity = cartItemMapper.selectOne(wrapper);
+        if (entity == null) {
             throw new BusinessException(ApiCode.NOT_FOUND, "购物车商品不存在");
         }
-        return cart.get(productId);
+        return entity;
     }
 
     private AppCartResponse buildCartResponse(Long userId) {
-        Map<Long, CartItemEntity> cart = cartsByUserId.getOrDefault(userId, Map.of());
+        LambdaQueryWrapper<CartItemEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CartItemEntity::getUserId, userId);
+        List<CartItemEntity> cartItems = cartItemMapper.selectList(wrapper);
+        
         List<CartItemResponse> items = new ArrayList<>();
         List<Long> invalidProductIds = new ArrayList<>();
         int totalQuantity = 0;
@@ -150,7 +163,7 @@ public class CartService {
         int selectedAmount = 0;
         int selectedQuoteItemCount = 0;
 
-        for (CartItemEntity item : cart.values()) {
+        for (CartItemEntity item : cartItems) {
             try {
                 ProductResponse product = productService.getPublishedForApp(item.getProductId());
                 CartItemResponse response = new CartItemResponse();
@@ -180,11 +193,12 @@ public class CartService {
             }
         }
 
-        if (!invalidProductIds.isEmpty() && cartsByUserId.containsKey(userId)) {
-            Map<Long, CartItemEntity> mutableCart = cartsByUserId.get(userId);
-            for (Long productId : invalidProductIds) {
-                mutableCart.remove(productId);
-            }
+        // 清理无效商品
+        if (!invalidProductIds.isEmpty()) {
+            LambdaQueryWrapper<CartItemEntity> deleteWrapper = new LambdaQueryWrapper<>();
+            deleteWrapper.eq(CartItemEntity::getUserId, userId)
+                    .in(CartItemEntity::getProductId, invalidProductIds);
+            cartItemMapper.delete(deleteWrapper);
         }
 
         items.sort(Comparator.comparing((CartItemResponse item) -> item.getProduct().getUpdatedAt()).reversed()
@@ -199,5 +213,4 @@ public class CartService {
         response.setSelectedQuoteItemCount(selectedQuoteItemCount);
         return response;
     }
-
 }

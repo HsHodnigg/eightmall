@@ -1,30 +1,74 @@
 package com.eightmall.modules.order.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.eightmall.common.typehandler.OrderAddressSnapshotTypeHandler;
+import com.eightmall.common.typehandler.OrderItemsSnapshotTypeHandler;
 import com.eightmall.modules.order.dto.OrderAddressSnapshotResponse;
 import com.eightmall.modules.order.dto.OrderItemSnapshotResponse;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 订单实体。
+ */
+@TableName(value = "orders", autoResultMap = true)
 public class OrderEntity {
 
+    @TableId(type = IdType.AUTO)
     private Long id;
-    private Long userId;
+
     private String orderNo;
+
+    private Long userId;
+
     private String status;
+
     private String source;
-    private String remark;
+
     private Integer itemCount;
-    private Integer totalQuantity;
+
+    private Integer displayAmount;
+
     private Integer totalAmount;
+
     private Integer freightAmount;
-    private Integer payAmount;
+
     private Integer finalAmount;
+
+    private Integer payAmount;
+
+    private String remark;
+
+    private String customFormData;
+
+    private Boolean needManualConfirm;
+
+    @TableField(typeHandler = OrderAddressSnapshotTypeHandler.class)
     private OrderAddressSnapshotResponse addressSnapshot;
+
+    @TableField(typeHandler = OrderItemsSnapshotTypeHandler.class)
     private List<OrderItemSnapshotResponse> itemsSnapshot = new ArrayList<>();
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+
+    private String contactSnapshot;
+
     private LocalDateTime paidAt;
+
+    private LocalDateTime shippedAt;
+
+    private LocalDateTime completedAt;
+
+    private LocalDateTime cancelledAt;
+
+    private String cancelReason;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 
     public Long getId() {
         return id;
@@ -34,20 +78,20 @@ public class OrderEntity {
         this.id = id;
     }
 
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
     public String getOrderNo() {
         return orderNo;
     }
 
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public String getStatus() {
@@ -66,14 +110,6 @@ public class OrderEntity {
         this.source = source;
     }
 
-    public String getRemark() {
-        return remark;
-    }
-
-    public void setRemark(String remark) {
-        this.remark = remark;
-    }
-
     public Integer getItemCount() {
         return itemCount;
     }
@@ -82,12 +118,12 @@ public class OrderEntity {
         this.itemCount = itemCount;
     }
 
-    public Integer getTotalQuantity() {
-        return totalQuantity;
+    public Integer getDisplayAmount() {
+        return displayAmount;
     }
 
-    public void setTotalQuantity(Integer totalQuantity) {
-        this.totalQuantity = totalQuantity;
+    public void setDisplayAmount(Integer displayAmount) {
+        this.displayAmount = displayAmount;
     }
 
     public Integer getTotalAmount() {
@@ -106,6 +142,14 @@ public class OrderEntity {
         this.freightAmount = freightAmount;
     }
 
+    public Integer getFinalAmount() {
+        return finalAmount;
+    }
+
+    public void setFinalAmount(Integer finalAmount) {
+        this.finalAmount = finalAmount;
+    }
+
     public Integer getPayAmount() {
         return payAmount;
     }
@@ -114,12 +158,28 @@ public class OrderEntity {
         this.payAmount = payAmount;
     }
 
-    public Integer getFinalAmount() {
-        return finalAmount;
+    public String getRemark() {
+        return remark;
     }
 
-    public void setFinalAmount(Integer finalAmount) {
-        this.finalAmount = finalAmount;
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
+
+    public String getCustomFormData() {
+        return customFormData;
+    }
+
+    public void setCustomFormData(String customFormData) {
+        this.customFormData = customFormData;
+    }
+
+    public Boolean getNeedManualConfirm() {
+        return needManualConfirm;
+    }
+
+    public void setNeedManualConfirm(Boolean needManualConfirm) {
+        this.needManualConfirm = needManualConfirm;
     }
 
     public OrderAddressSnapshotResponse getAddressSnapshot() {
@@ -138,6 +198,54 @@ public class OrderEntity {
         this.itemsSnapshot = itemsSnapshot;
     }
 
+    public String getContactSnapshot() {
+        return contactSnapshot;
+    }
+
+    public void setContactSnapshot(String contactSnapshot) {
+        this.contactSnapshot = contactSnapshot;
+    }
+
+    public LocalDateTime getPaidAt() {
+        return paidAt;
+    }
+
+    public void setPaidAt(LocalDateTime paidAt) {
+        this.paidAt = paidAt;
+    }
+
+    public LocalDateTime getShippedAt() {
+        return shippedAt;
+    }
+
+    public void setShippedAt(LocalDateTime shippedAt) {
+        this.shippedAt = shippedAt;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt;
+    }
+
+    public LocalDateTime getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public void setCancelledAt(LocalDateTime cancelledAt) {
+        this.cancelledAt = cancelledAt;
+    }
+
+    public String getCancelReason() {
+        return cancelReason;
+    }
+
+    public void setCancelReason(String cancelReason) {
+        this.cancelReason = cancelReason;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -152,13 +260,5 @@ public class OrderEntity {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
-    }
-
-    public LocalDateTime getPaidAt() {
-        return paidAt;
-    }
-
-    public void setPaidAt(LocalDateTime paidAt) {
-        this.paidAt = paidAt;
     }
 }

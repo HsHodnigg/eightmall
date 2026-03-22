@@ -70,6 +70,20 @@ public class AdminProductSaveRequest {
     @NotNull(message = "请设置是否需要人工确认")
     private Boolean needManualConfirm;
 
+    @Pattern(regexp = "standard|custom", message = "商品类型不合法")
+    private String productType;
+
+    @Pattern(regexp = "fixed|starting_from|quote", message = "价格展示模式不合法")
+    private String priceDisplayMode;
+
+    private Boolean measureRequired;
+
+    private Boolean installRequired;
+
+    private Boolean consultationEnabled;
+
+    private String customFormConfig;
+
     public Long getCategoryId() {
         return categoryId;
     }
@@ -204,5 +218,53 @@ public class AdminProductSaveRequest {
 
     public void setNeedManualConfirm(Boolean needManualConfirm) {
         this.needManualConfirm = needManualConfirm;
+    }
+
+    public String getProductType() {
+        return productType;
+    }
+
+    public void setProductType(String productType) {
+        this.productType = productType;
+    }
+
+    public String getPriceDisplayMode() {
+        return priceDisplayMode;
+    }
+
+    public void setPriceDisplayMode(String priceDisplayMode) {
+        this.priceDisplayMode = priceDisplayMode;
+    }
+
+    public Boolean getMeasureRequired() {
+        return measureRequired;
+    }
+
+    public void setMeasureRequired(Boolean measureRequired) {
+        this.measureRequired = measureRequired;
+    }
+
+    public Boolean getInstallRequired() {
+        return installRequired;
+    }
+
+    public void setInstallRequired(Boolean installRequired) {
+        this.installRequired = installRequired;
+    }
+
+    public Boolean getConsultationEnabled() {
+        return consultationEnabled;
+    }
+
+    public void setConsultationEnabled(Boolean consultationEnabled) {
+        this.consultationEnabled = consultationEnabled;
+    }
+
+    public String getCustomFormConfig() {
+        return customFormConfig;
+    }
+
+    public void setCustomFormConfig(String customFormConfig) {
+        this.customFormConfig = customFormConfig;
     }
 }

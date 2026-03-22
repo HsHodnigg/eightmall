@@ -44,6 +44,12 @@ CREATE TABLE `products` (
   `originalPrice` INT NULL DEFAULT NULL COMMENT '划线价，单位分',
   `priceMode` VARCHAR(20) NOT NULL DEFAULT 'fixed' COMMENT '价格模式：fixed/quote',
   `status` VARCHAR(20) NOT NULL DEFAULT 'draft' COMMENT '状态：draft/published/unpublished',
+  `productType` VARCHAR(20) NOT NULL DEFAULT 'standard' COMMENT '商品类型：standard/custom',
+  `priceDisplayMode` VARCHAR(20) NOT NULL DEFAULT 'fixed' COMMENT '价格展示：fixed/starting_from/quote',
+  `measureRequired` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否需要量尺',
+  `installRequired` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否需要安装',
+  `consultationEnabled` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否展示咨询入口',
+  `customFormConfig` JSON NULL COMMENT '定制表单配置',
   `sort` INT NOT NULL DEFAULT 0 COMMENT '排序值',
   `stock` INT NOT NULL DEFAULT 0 COMMENT '预留库存字段，MVP阶段不启用库存逻辑',
   `supportsCustom` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否支持定制扩展',
@@ -186,3 +192,24 @@ VALUES
   ('定制收纳类', 'custom-storage', 30, 'enabled', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- 系统配置表
+CREATE TABLE IF NOT EXISTS `system_configs` (
+  `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+  `configKey` VARCHAR(100) NOT NULL UNIQUE COMMENT '配置键',
+  `configValue` TEXT NULL COMMENT '配置值（JSON格式）',
+  `description` VARCHAR(255) NULL COMMENT '配置描述',
+  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 初始化系统配置
+INSERT INTO system_configs (configKey, configValue, description) VALUES
+('merchant_contact', '{"phone":"","wechat":"","address":""}', '商家联系信息'),
+('service_regions', '[]', '服务区域列表'),
+('deposit_default_rule', '{"rate":30,"minAmount":0}', '默认定金比例'),
+('measure_time_slots', '["09:00-12:00","14:00-18:00"]', '预约量尺时间段'),
+('merchant_store_info', '{"name":"","address":"","businessHours":""}', '门店信息')
+ON DUPLICATE KEY UPDATE configKey=configKey;
+
+-- T19: 商品双模式扩展字段已合并到 CREATE TABLE products 中

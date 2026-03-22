@@ -1,20 +1,45 @@
 package com.eightmall.modules.address.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDateTime;
 
+/**
+ * 地址实体。
+ */
+@TableName("addresses")
 public class AddressEntity {
 
+    @TableId(type = IdType.AUTO)
     private Long id;
+
     private Long userId;
+
     private String receiverName;
+
     private String phone;
+
     private String province;
+
     private String city;
+
     private String district;
+
+    @TableField("detail")
     private String detailAddress;
+
+    private String postalCode;
+
     private Boolean isDefault;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
+
+    private LocalDateTime deletedAt;
 
     public Long getId() {
         return id;
@@ -80,6 +105,14 @@ public class AddressEntity {
         this.detailAddress = detailAddress;
     }
 
+    public String getPostalCode() {
+        return postalCode;
+    }
+
+    public void setPostalCode(String postalCode) {
+        this.postalCode = postalCode;
+    }
+
     public Boolean getIsDefault() {
         return isDefault;
     }
@@ -102,5 +135,13 @@ public class AddressEntity {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 }

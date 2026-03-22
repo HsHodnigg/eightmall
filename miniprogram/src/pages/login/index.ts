@@ -83,7 +83,7 @@ Page({
           });
         },
         fail: () => {
-          reject(new Error("需要微信授权后才能登录"));
+          reject(new Error("需要授权才能使用完整功能"));
         },
       });
     });

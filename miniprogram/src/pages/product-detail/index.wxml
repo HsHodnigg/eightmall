@@ -17,15 +17,18 @@
 
     <view class="panel primary-panel">
       <view class="price-row">
-        <view class="price">{{product.displayPriceText}}</view>
+        <view class="price">{{priceText}}</view>
         <view class="badge">{{product.category ? product.category.name : '商品详情'}}</view>
       </view>
       <view class="title">{{product.name}}</view>
       <view class="subtitle">{{product.subtitleText}}</view>
       <view class="description">{{product.descriptionText}}</view>
+      <view class="service-tags" wx:if="{{serviceTags.length}}">
+        <view class="service-tag" wx:for="{{serviceTags}}" wx:key="*this">{{item}}</view>
+      </view>
     </view>
 
-    <view class="panel">
+    <view class="panel" wx:if="{{isStandardProduct}}">
       <view class="section-title">数量选择</view>
       <view class="quantity-row">
         <button class="quantity-btn" bindtap="decreaseQuantity">-</button>
@@ -57,10 +60,18 @@
 
     <view class="bottom-space"></view>
 
-    <view class="action-bar">
+    <!-- 标准商品操作栏 -->
+    <view class="action-bar" wx:if="{{isStandardProduct}}">
       <button class="ghost-action" bindtap="handleContactMerchant">联系商家</button>
       <button class="ghost-action" bindtap="handleAddCart">加入购物车（{{quantity}}）</button>
       <button class="primary-action" type="primary" bindtap="handleBuyNow">立即购买（{{quantity}}）</button>
+    </view>
+
+    <!-- 定制商品操作栏 -->
+    <view class="action-bar" wx:if="{{!isStandardProduct}}">
+      <button class="ghost-action" wx:if="{{product.consultationEnabled}}" bindtap="handleContactMerchant">联系商家</button>
+      <button class="ghost-action" wx:if="{{product.measureRequired}}" bindtap="handleBookMeasure">预约量尺</button>
+      <button class="primary-action" type="primary" bindtap="handleGetQuote">获取报价</button>
     </view>
   </block>
 </view>

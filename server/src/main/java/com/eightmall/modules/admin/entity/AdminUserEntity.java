@@ -1,23 +1,36 @@
 package com.eightmall.modules.admin.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDateTime;
 
 /**
- * 管理员实体占位对象。
- *
- * 当前阶段使用内存存储，后续接数据库时可平滑替换为持久化实体。
+ * 管理员实体。
  */
+@TableName("admin_users")
 public class AdminUserEntity {
 
+    @TableId(type = IdType.AUTO)
     private Long id;
+
     private String name;
+
     private String account;
+
     private String passwordHash;
+
     private String phone;
+
     private String loginType;
+
     private String status;
+
     private LocalDateTime lastLoginAt;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
 
     public Long getId() {

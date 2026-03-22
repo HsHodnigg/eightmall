@@ -77,6 +77,21 @@
   line-height: 1.7;
 }
 
+.service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.service-tag {
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+  background: #e8f5e9;
+  color: #2e7d32;
+  font-size: 24rpx;
+}
+
 .section-title {
   font-size: 30rpx;
   font-weight: 600;

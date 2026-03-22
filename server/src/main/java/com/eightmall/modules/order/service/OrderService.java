@@ -1,8 +1,11 @@
 package com.eightmall.modules.order.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.eightmall.common.constants.ApiCode;
 import com.eightmall.common.constants.OrderStatus;
 import com.eightmall.common.exception.BusinessException;
+import com.eightmall.common.model.PageResponse;
 import com.eightmall.common.service.PricingService;
 import com.eightmall.common.service.PricingService.OrderAmountSummary;
 import com.eightmall.modules.address.dto.AddressResponse;
@@ -16,37 +19,40 @@ import com.eightmall.modules.order.dto.OrderItemSnapshotResponse;
 import com.eightmall.modules.order.dto.OrderResponse;
 import com.eightmall.modules.order.dto.OrderSettlementResponse;
 import com.eightmall.modules.order.entity.OrderEntity;
+import com.eightmall.modules.order.mapper.OrderMapper;
 import com.eightmall.modules.product.dto.ProductResponse;
 import com.eightmall.modules.product.service.ProductService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class OrderService {
 
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
-    private final Map<Long, Map<Long, OrderEntity>> ordersByUserId = new ConcurrentHashMap<>();
-    private final AtomicLong orderIdGenerator = new AtomicLong(1000L);
+    
+    private final OrderMapper orderMapper;
     private final ProductService productService;
     private final AddressService addressService;
     private final CartService cartService;
     private final PricingService pricingService;
 
     public OrderService(
+            OrderMapper orderMapper,
             ProductService productService,
             AddressService addressService,
             CartService cartService,
             PricingService pricingService
     ) {
+        this.orderMapper = orderMapper;
         this.productService = productService;
         this.addressService = addressService;
         this.cartService = cartService;
@@ -57,20 +63,18 @@ public class OrderService {
         return buildSettlement(userId, request, false);
     }
 
+    @Transactional
     public OrderResponse create(Long userId, AppOrderCreateRequest request) {
         OrderSettlementBundle settlement = buildSettlementBundle(userId, request, true);
         LocalDateTime now = LocalDateTime.now();
-        long orderId = orderIdGenerator.incrementAndGet();
 
         OrderEntity entity = new OrderEntity();
-        entity.setId(orderId);
         entity.setUserId(userId);
-        entity.setOrderNo(generateOrderNo(orderId, now));
         entity.setStatus(OrderStatus.PENDING_PAYMENT);
         entity.setSource(settlement.response.getSource());
         entity.setRemark(settlement.response.getRemark());
         entity.setItemCount(settlement.response.getItemCount());
-        entity.setTotalQuantity(settlement.response.getTotalQuantity());
+        entity.setDisplayAmount(settlement.response.getTotalAmount());
         entity.setTotalAmount(settlement.response.getTotalAmount());
         entity.setFreightAmount(settlement.response.getFreightAmount());
         entity.setPayAmount(settlement.response.getPayAmount());
@@ -79,8 +83,13 @@ public class OrderService {
         entity.setItemsSnapshot(copyItemSnapshots(settlement.response.getItems()));
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
+        
+        // 生成订单号（在insert前设置，因为orderNo字段为NOT NULL）
+        entity.setOrderNo(generateOrderNo(now));
+        
+        // 插入订单
+        orderMapper.insert(entity);
 
-        ordersByUserId.computeIfAbsent(userId, key -> new ConcurrentHashMap<>()).put(entity.getId(), entity);
         if ("cart".equals(entity.getSource())) {
             cartService.removeItems(userId, settlement.productIdsToRemove);
         }
@@ -94,16 +103,44 @@ public class OrderService {
         transitionStatus(entity, OrderStatus.PAID);
         entity.setPaidAt(LocalDateTime.now());
         entity.setUpdatedAt(entity.getPaidAt());
+        orderMapper.updateById(entity);
         log.info("order paid, userId={}, orderId={}, orderNo={}, paidAt={}",
                 userId, entity.getId(), entity.getOrderNo(), entity.getPaidAt());
         return toResponse(entity);
     }
 
+    public PageResponse<OrderResponse> list(Long userId, String status, int page, int pageSize) {
+        Page<OrderEntity> pageObj = new Page<>(page, pageSize);
+        LambdaQueryWrapper<OrderEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(OrderEntity::getUserId, userId);
+        
+        if (status != null && !status.isBlank()) {
+            wrapper.eq(OrderEntity::getStatus, status);
+        }
+        
+        wrapper.orderByDesc(OrderEntity::getCreatedAt)
+                .orderByDesc(OrderEntity::getId);
+        
+        Page<OrderEntity> resultPage = orderMapper.selectPage(pageObj, wrapper);
+        List<OrderResponse> items = resultPage.getRecords().stream()
+                .map(this::toResponse)
+                .toList();
+        
+        return PageResponse.of(items, resultPage.getTotal(), page, pageSize);
+    }
+
     public List<OrderResponse> list(Long userId, String status) {
-        return ordersByUserId.getOrDefault(userId, Map.of()).values().stream()
-                .filter(order -> status == null || status.isBlank() || status.equals(order.getStatus()))
-                .sorted(Comparator.comparing(OrderEntity::getCreatedAt).reversed()
-                        .thenComparing(OrderEntity::getId).reversed())
+        LambdaQueryWrapper<OrderEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(OrderEntity::getUserId, userId);
+        
+        if (status != null && !status.isBlank()) {
+            wrapper.eq(OrderEntity::getStatus, status);
+        }
+        
+        wrapper.orderByDesc(OrderEntity::getCreatedAt)
+                .orderByDesc(OrderEntity::getId);
+        
+        return orderMapper.selectList(wrapper).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -112,12 +149,36 @@ public class OrderService {
         return toResponse(getExistingOrder(userId, orderId));
     }
 
+    public PageResponse<OrderResponse> listForAdmin(String status, int page, int pageSize) {
+        Page<OrderEntity> pageObj = new Page<>(page, pageSize);
+        LambdaQueryWrapper<OrderEntity> wrapper = new LambdaQueryWrapper<>();
+        
+        if (status != null && !status.isBlank()) {
+            wrapper.eq(OrderEntity::getStatus, status);
+        }
+        
+        wrapper.orderByDesc(OrderEntity::getCreatedAt)
+                .orderByDesc(OrderEntity::getId);
+        
+        Page<OrderEntity> resultPage = orderMapper.selectPage(pageObj, wrapper);
+        List<OrderResponse> items = resultPage.getRecords().stream()
+                .map(this::toResponse)
+                .toList();
+        
+        return PageResponse.of(items, resultPage.getTotal(), page, pageSize);
+    }
+
     public List<OrderResponse> listForAdmin(String status) {
-        return ordersByUserId.values().stream()
-                .flatMap(orderMap -> orderMap.values().stream())
-                .filter(order -> status == null || status.isBlank() || status.equals(order.getStatus()))
-                .sorted(Comparator.comparing(OrderEntity::getCreatedAt).reversed()
-                        .thenComparing(OrderEntity::getId).reversed())
+        LambdaQueryWrapper<OrderEntity> wrapper = new LambdaQueryWrapper<>();
+        
+        if (status != null && !status.isBlank()) {
+            wrapper.eq(OrderEntity::getStatus, status);
+        }
+        
+        wrapper.orderByDesc(OrderEntity::getCreatedAt)
+                .orderByDesc(OrderEntity::getId);
+        
+        return orderMapper.selectList(wrapper).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -129,7 +190,9 @@ public class OrderService {
     public OrderResponse ship(Long orderId) {
         OrderEntity entity = getExistingOrderForAdmin(orderId);
         transitionStatus(entity, OrderStatus.SHIPPED);
-        entity.setUpdatedAt(LocalDateTime.now());
+        entity.setShippedAt(LocalDateTime.now());
+        entity.setUpdatedAt(entity.getShippedAt());
+        orderMapper.updateById(entity);
         log.info("order shipped by admin, orderId={}, orderNo={}", entity.getId(), entity.getOrderNo());
         return toResponse(entity);
     }
@@ -137,7 +200,9 @@ public class OrderService {
     public OrderResponse complete(Long orderId) {
         OrderEntity entity = getExistingOrderForAdmin(orderId);
         transitionStatus(entity, OrderStatus.COMPLETED);
-        entity.setUpdatedAt(LocalDateTime.now());
+        entity.setCompletedAt(LocalDateTime.now());
+        entity.setUpdatedAt(entity.getCompletedAt());
+        orderMapper.updateById(entity);
         log.info("order completed by admin, orderId={}, orderNo={}", entity.getId(), entity.getOrderNo());
         return toResponse(entity);
     }
@@ -241,7 +306,10 @@ public class OrderService {
     }
 
     private OrderEntity getExistingOrder(Long userId, Long orderId) {
-        OrderEntity entity = ordersByUserId.getOrDefault(userId, Map.of()).get(orderId);
+        LambdaQueryWrapper<OrderEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(OrderEntity::getUserId, userId)
+                .eq(OrderEntity::getId, orderId);
+        OrderEntity entity = orderMapper.selectOne(wrapper);
         if (entity == null) {
             throw new BusinessException(ApiCode.NOT_FOUND, "订单不存在");
         }
@@ -249,11 +317,11 @@ public class OrderService {
     }
 
     private OrderEntity getExistingOrderForAdmin(Long orderId) {
-        return ordersByUserId.values().stream()
-                .map(orderMap -> orderMap.get(orderId))
-                .filter(entity -> entity != null)
-                .findFirst()
-                .orElseThrow(() -> new BusinessException(ApiCode.NOT_FOUND, "订单不存在"));
+        OrderEntity entity = orderMapper.selectById(orderId);
+        if (entity == null) {
+            throw new BusinessException(ApiCode.NOT_FOUND, "订单不存在");
+        }
+        return entity;
     }
 
     private void transitionStatus(OrderEntity entity, String targetStatus) {
@@ -283,7 +351,8 @@ public class OrderService {
         response.setRemark(entity.getRemark());
         response.setItems(copyItemSnapshots(entity.getItemsSnapshot()));
         response.setItemCount(entity.getItemCount());
-        response.setTotalQuantity(entity.getTotalQuantity());
+        response.setTotalQuantity(entity.getItemsSnapshot() != null ?
+                entity.getItemsSnapshot().stream().mapToInt(i -> i.getQuantity() != null ? i.getQuantity() : 0).sum() : 0);
         response.setTotalAmount(entity.getTotalAmount());
         response.setFreightAmount(entity.getFreightAmount());
         response.setPayAmount(entity.getPayAmount());
@@ -324,6 +393,9 @@ public class OrderService {
     }
 
     private List<OrderItemSnapshotResponse> copyItemSnapshots(List<OrderItemSnapshotResponse> items) {
+        if (items == null) {
+            return new ArrayList<>();
+        }
         List<OrderItemSnapshotResponse> copied = new ArrayList<>();
         for (OrderItemSnapshotResponse item : items) {
             OrderItemSnapshotResponse response = new OrderItemSnapshotResponse();
@@ -347,8 +419,10 @@ public class OrderService {
         return copied;
     }
 
-    private String generateOrderNo(long orderId, LocalDateTime now) {
-        return "EM" + now.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + orderId;
+    private String generateOrderNo(LocalDateTime now) {
+        // 订单号格式：EM + yyyyMMddHHmmss + 6位随机数
+        int random = ThreadLocalRandom.current().nextInt(100000, 1000000);
+        return "EM" + now.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + random;
     }
 
     private String trimToNull(String value) {
