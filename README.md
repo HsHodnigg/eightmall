@@ -18,6 +18,11 @@ EightMall/
   server/         # Spring Boot 服务端骨架
 ```
 
+说明：
+
+- 当前商用化迭代文档保留在 `docs/` 根目录
+- 上一个开发阶段的历史文档已归档到 `docs/v1/`
+
 ## 技术栈
 
 ### 小程序端
@@ -123,8 +128,8 @@ mvn spring-boot:run
 
 统一约定见：
 
-- [development-conventions.md](/Users/ivanli/Documents/code/EightMall/docs/development-conventions.md)
-- [server-t04-guide.md](/Users/ivanli/Documents/code/EightMall/docs/server-t04-guide.md)
+- [development-conventions.md](/Users/ivanli/Documents/code/EightMall/docs/v1/development-conventions.md)
+- [server-t04-guide.md](/Users/ivanli/Documents/code/EightMall/docs/v1/server-t04-guide.md)
 
 当前已先落地的基础约定：
 

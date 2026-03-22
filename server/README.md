@@ -24,4 +24,4 @@ Spring Boot 服务端工程骨架。
 
 接口说明与默认测试方式见：
 
-- [server-t04-guide.md](/Users/ivanli/Documents/code/EightMall/docs/server-t04-guide.md)
+- [server-t04-guide.md](/Users/ivanli/Documents/code/EightMall/docs/v1/server-t04-guide.md)

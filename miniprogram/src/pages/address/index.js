@@ -17,7 +17,7 @@ Page({
         });
     },
     onShow() {
-        if (!(0, auth_1.requireLogin)("/pages/address/index")) {
+        if (!(0, auth_1.requireLogin)()) {
             return;
         }
         void this.loadAddresses();

@@ -385,7 +385,7 @@ server/
 
 ## 4. 核心数据模型设计建议
 
-详细字段草案见 `docs/db-schema-draft.md`，这里先说明设计原则。
+详细字段草案见 `docs/v1/db-schema-draft.md`，这里先说明设计原则。
 
 ## 4.1 核心实体
 
@@ -426,7 +426,7 @@ MVP 必备实体：
 
 ## 5. 后端接口清单草案
 
-完整接口见 `docs/api-draft.md`，这里给出范围总览：
+完整接口见 `docs/v1/api-draft.md`，这里给出范围总览：
 
 ### 用户端接口
 

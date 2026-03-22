@@ -33,7 +33,7 @@ Page({
   },
 
   onShow(this: AddressPageInstance) {
-    if (!requireLogin("/pages/address/index")) {
+    if (!requireLogin()) {
       return;
     }
     void this.loadAddresses();

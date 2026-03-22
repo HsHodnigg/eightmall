@@ -1,6 +1,7 @@
 package com.eightmall.modules.cart.service;
 
 import com.eightmall.common.constants.ApiCode;
+import com.eightmall.common.service.PricingService;
 import com.eightmall.common.exception.BusinessException;
 import com.eightmall.modules.cart.dto.AppCartAddRequest;
 import com.eightmall.modules.cart.dto.AppCartResponse;
@@ -26,9 +27,11 @@ public class CartService {
 
     private final Map<Long, Map<Long, CartItemEntity>> cartsByUserId = new ConcurrentHashMap<>();
     private final ProductService productService;
+    private final PricingService pricingService;
 
-    public CartService(ProductService productService) {
+    public CartService(ProductService productService, PricingService pricingService) {
         this.productService = productService;
+        this.pricingService = pricingService;
     }
 
     public AppCartResponse getCart(Long userId) {
@@ -102,6 +105,29 @@ public class CartService {
         return buildCartResponse(userId);
     }
 
+    public List<CartItemResponse> getSelectedItems(Long userId) {
+        return buildCartResponse(userId).getItems().stream()
+                .filter(CartItemResponse::getSelected)
+                .toList();
+    }
+
+    public void removeItems(Long userId, List<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return;
+        }
+        Map<Long, CartItemEntity> cart = cartsByUserId.get(userId);
+        if (cart == null) {
+            return;
+        }
+        int removedCount = 0;
+        for (Long productId : productIds) {
+            if (cart.remove(productId) != null) {
+                removedCount++;
+            }
+        }
+        log.info("cart items removed after order creation, userId={}, removedCount={}", userId, removedCount);
+    }
+
     private Map<Long, CartItemEntity> getOrCreateCart(Long userId) {
         return cartsByUserId.computeIfAbsent(userId, key -> new ConcurrentHashMap<>());
     }
@@ -132,7 +158,7 @@ public class CartService {
                 response.setQuantity(item.getQuantity());
                 response.setSelected(item.getSelected());
                 response.setProduct(product);
-                int subtotalAmount = calculateSubtotal(product, item.getQuantity());
+                int subtotalAmount = pricingService.calculateProductSubtotal(product, item.getQuantity());
                 response.setSubtotalAmount(subtotalAmount);
                 items.add(response);
 
@@ -141,8 +167,7 @@ public class CartService {
                     selectedQuantity += item.getQuantity();
                     selectedItemCount += 1;
                     selectedAmount += subtotalAmount;
-                    if ("quote".equals(product.getPriceMode()) || product.getDisplayPrice() == null
-                            || product.getDisplayPrice() <= 0) {
+                    if (pricingService.isQuoteProduct(product)) {
                         selectedQuoteItemCount += 1;
                     }
                 }
@@ -175,10 +200,4 @@ public class CartService {
         return response;
     }
 
-    private int calculateSubtotal(ProductResponse product, Integer quantity) {
-        if ("quote".equals(product.getPriceMode()) || product.getDisplayPrice() == null || product.getDisplayPrice() <= 0) {
-            return 0;
-        }
-        return product.getDisplayPrice() * quantity;
-    }
 }

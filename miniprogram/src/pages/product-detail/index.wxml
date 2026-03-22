@@ -38,6 +38,7 @@
         />
         <button class="quantity-btn" bindtap="increaseQuantity">+</button>
       </view>
+      <view class="quantity-hint">当前已选 {{quantity}} 件</view>
     </view>
 
     <view class="panel" wx:if="{{product.baseSpecs.length}}">
@@ -58,8 +59,8 @@
 
     <view class="action-bar">
       <button class="ghost-action" bindtap="handleContactMerchant">联系商家</button>
-      <button class="ghost-action" bindtap="handleAddCart">加入购物车</button>
-      <button class="primary-action" type="primary" bindtap="handleBuyNow">立即购买</button>
+      <button class="ghost-action" bindtap="handleAddCart">加入购物车（{{quantity}}）</button>
+      <button class="primary-action" type="primary" bindtap="handleBuyNow">立即购买（{{quantity}}）</button>
     </view>
   </block>
 </view>

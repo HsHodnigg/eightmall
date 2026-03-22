@@ -37,7 +37,7 @@ Page({
   },
 
   onShow(this: CartPageInstance) {
-    if (!requireLogin("/pages/cart/index")) {
+    if (!requireLogin()) {
       return;
     }
     void this.loadCart();

@@ -1,0 +1,42 @@
+<view class="page">
+  <scroll-view class="filter-scroll" scroll-x enable-flex>
+    <view
+      class="filter-chip {{activeStatus === item.value ? 'filter-chip-on' : ''}}"
+      wx:for="{{filters}}"
+      wx:key="value"
+      data-status="{{item.value}}"
+      bindtap="switchFilter"
+    >
+      {{item.label}}
+    </view>
+  </scroll-view>
+
+  <view class="state-card" wx:if="{{loading}}">订单加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+  <view class="state-card" wx:if="{{!loading && !error && !orders.length}}">当前筛选下还没有订单。</view>
+
+  <view class="order-list" wx:if="{{orders.length}}">
+    <view class="order-card" wx:for="{{orders}}" wx:for-item="order" wx:key="id" data-id="{{order.id}}" bindtap="goDetail">
+      <view class="order-head">
+        <view class="order-no">{{order.orderNo}}</view>
+        <view class="status">{{order.statusText}}</view>
+      </view>
+      <view class="order-time">下单时间：{{order.createdAtText}}</view>
+      <view class="item-row" wx:for="{{order.items}}" wx:for-item="product" wx:key="productId">
+        <image class="item-cover" src="{{product.coverImage}}" mode="aspectFill" />
+        <view class="item-main">
+          <view class="item-name">{{product.name}}</view>
+          <view class="item-meta">数量：{{product.quantity}}</view>
+          <view class="item-meta">小计：{{product.subtotalAmountText}}</view>
+        </view>
+      </view>
+      <view class="order-foot">
+        <view class="foot-text">{{order.itemCount}} 件商品，共 {{order.totalQuantity}} 件</view>
+        <view class="foot-amount">实付：{{order.finalAmountText}}</view>
+      </view>
+      <button class="pay-btn" type="primary" wx:if="{{order.status === 'pending_payment'}}" data-id="{{order.id}}" catchtap="payOrder">
+        去支付
+      </button>
+    </view>
+  </view>
+</view>

@@ -1,7 +1,7 @@
 <view class="page">
   <view class="card">
     <view class="title">下单流程</view>
-    <view class="desc">这里已经加了登录拦截，未登录用户无法进入本页。</view>
+    <view class="desc">金额由服务端统一计算，创建订单后再进行模拟支付。</view>
     <view class="user" wx:if="{{user}}">
       当前登录用户：{{user.nickname || '微信用户'}}（ID：{{user.id}}）
     </view>
@@ -11,12 +11,42 @@
       <view class="summary-line" wx:else>请选择收货地址</view>
       <view class="address-link">切换地址</view>
     </view>
-    <view class="summary-card" wx:if="{{cart && cart.items.length}}">
-      <view class="summary-line">已选商品：{{cart.selectedItemCount}} 件</view>
-      <view class="summary-line">商品总数：{{cart.totalQuantity}} 件</view>
-      <view class="summary-line">结算数量：{{cart.selectedQuantity}} 件</view>
-      <view class="summary-line">合计金额：{{cart.selectedAmountText}}</view>
+
+    <view class="summary-card" wx:if="{{settlement && settlement.items.length}}">
+      <view class="section-title">商品清单</view>
+      <view class="item-row" wx:for="{{settlement.items}}" wx:key="productId">
+        <image class="item-cover" src="{{item.coverImage}}" mode="aspectFill" />
+        <view class="item-main">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-meta">单价：{{item.displayPriceText}} × {{item.quantity}}</view>
+          <view class="item-amount">小计：{{item.subtotalAmountText}}</view>
+        </view>
+      </view>
     </view>
-    <button class="submit-button" type="primary" bindtap="submitOrder">提交订单</button>
+
+    <view class="summary-card" wx:if="{{settlement}}">
+      <view class="section-title">金额明细</view>
+      <view class="summary-line">商品件数：{{settlement.itemCount}} 件</view>
+      <view class="summary-line">购买数量：{{settlement.totalQuantity}} 件</view>
+      <view class="summary-line">商品金额：{{settlement.totalAmountText}}</view>
+      <view class="summary-line">运费：{{settlement.freightAmountText}}</view>
+      <view class="summary-line total-line">应付金额：{{settlement.finalAmountText}}</view>
+    </view>
+
+    <view class="summary-card" wx:if="{{currentOrder}}">
+      <view class="section-title">订单信息</view>
+      <view class="summary-line">订单号：{{currentOrder.orderNo}}</view>
+      <view class="summary-line">来源：{{currentOrder.source === 'cart' ? '购物车下单' : '立即购买'}}</view>
+      <view class="summary-line">状态：{{currentOrder.statusText}}</view>
+      <view class="summary-line">应付金额：{{currentOrder.finalAmountText}}</view>
+    </view>
+
+    <view class="summary-card" wx:if="{{!loading && !currentOrder && !settlement}}">
+      <view class="summary-line">当前暂无可结算内容，请返回购物车或商品详情重新发起下单。</view>
+    </view>
+
+    <button class="submit-button" type="primary" wx:if="{{!currentOrder}}" loading="{{submitting}}" disabled="{{loading || submitting || !settlement}}" bindtap="submitOrder">提交订单</button>
+    <button class="submit-button" type="primary" wx:if="{{currentOrder && currentOrder.status === 'pending_payment'}}" loading="{{paying}}" disabled="{{paying}}" bindtap="payOrder">立即支付</button>
+    <view class="paid-tip" wx:if="{{currentOrder && currentOrder.status === 'paid'}}">模拟支付已完成，订单状态已更新为“已支付”。</view>
   </view>
 </view>

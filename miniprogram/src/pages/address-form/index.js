@@ -11,7 +11,7 @@ Page({
         form: (0, address_2.createEmptyAddressForm)(),
     },
     onLoad(options) {
-        if (!(0, auth_1.requireLogin)("/pages/address-form/index")) {
+        if (!(0, auth_1.requireLogin)()) {
             return;
         }
         const addressId = options.id ? Number(options.id) : 0;

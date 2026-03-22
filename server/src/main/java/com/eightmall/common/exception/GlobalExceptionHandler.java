@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -31,13 +32,31 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BindException.class)
     public ApiResponse<Void> handleBindException(BindException exception, HttpServletRequest request) {
+        return ApiResponse.failure(ApiCode.BAD_REQUEST, extractValidationMessage(exception));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ApiResponse<Void> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
+    ) {
         String message = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
-        log.warn("bind exception, uri={}, message={}", request.getRequestURI(), message);
+        log.warn("method argument not valid, uri={}, message={}", request.getRequestURI(), message);
         return ApiResponse.failure(ApiCode.BAD_REQUEST, message);
+    }
+
+    private String extractValidationMessage(BindException exception) {
+        String message = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        log.warn("bind exception, message={}", message);
+        return message;
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -61,6 +80,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ApiResponse<Void> handleException(Exception exception, HttpServletRequest request) {
         log.error("unexpected exception, uri={}", request.getRequestURI(), exception);
-        return ApiResponse.failure(ApiCode.INTERNAL_ERROR, "系统异常: " + request.getRequestURI());
+        return ApiResponse.failure(ApiCode.INTERNAL_ERROR, "系统异常，请稍后重试");
     }
 }

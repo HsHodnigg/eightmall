@@ -117,7 +117,7 @@ Page({
         if (!product) {
             return;
         }
-        const target = `/pages/checkout/index?productId=${product.id}&quantity=${this.data.quantity}`;
+        const target = `/pages/checkout/index?source=buy_now&productId=${product.id}&quantity=${this.data.quantity}`;
         if (!(0, auth_1.requireLogin)(target)) {
             return;
         }

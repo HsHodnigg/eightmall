@@ -6,6 +6,8 @@
     "pages/product-list/index",
     "pages/product-detail/index",
     "pages/cart/index",
+    "pages/order-list/index",
+    "pages/order-detail/index",
     "pages/address/index",
     "pages/address-form/index",
     "pages/checkout/index"

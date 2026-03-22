@@ -35,4 +35,18 @@ request.interceptors.response.use((response: AxiosResponse<ApiResponse<unknown>>
   }
 
   return result.data as AxiosResponse["data"];
+}, (error) => {
+  const status = error?.response?.status as number | undefined;
+  const code = error?.response?.data?.code as number | undefined;
+  const message = error?.response?.data?.message as string | undefined;
+
+  if (status === 401 || code === 401) {
+    clearAdminSession();
+    if (window.location.pathname !== "/login") {
+      window.location.href = "/login";
+    }
+    return Promise.reject(new Error(message || "登录状态已失效"));
+  }
+
+  return Promise.reject(new Error(message || error?.message || "网络请求失败"));
 });

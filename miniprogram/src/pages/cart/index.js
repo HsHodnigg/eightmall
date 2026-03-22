@@ -16,7 +16,7 @@ Page({
         cart: null,
     },
     onShow() {
-        if (!(0, auth_1.requireLogin)("/pages/cart/index")) {
+        if (!(0, auth_1.requireLogin)()) {
             return;
         }
         void this.loadCart();

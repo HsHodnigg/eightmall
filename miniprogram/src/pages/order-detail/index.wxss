@@ -1,0 +1,83 @@
+.page {
+  min-height: 100vh;
+  padding: 24rpx;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top left, rgba(31, 157, 85, 0.14), transparent 26%),
+    #f4f7f2;
+}
+
+.state-card,
+.panel {
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 48rpx rgba(16, 24, 40, 0.08);
+}
+
+.state-card,
+.panel {
+  padding: 28rpx;
+}
+
+.panel + .panel {
+  margin-top: 20rpx;
+}
+
+.head-row,
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.head-row {
+  align-items: center;
+}
+
+.panel-title,
+.item-name,
+.strong-line,
+.amount-line {
+  color: #1f2933;
+  font-weight: 600;
+}
+
+.status,
+.item-amount {
+  color: #1f9d55;
+  font-weight: 600;
+}
+
+.info-line,
+.item-meta {
+  margin-top: 12rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+}
+
+.item-row {
+  margin-top: 20rpx;
+}
+
+.item-cover {
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: 20rpx;
+  background: #edf2f7;
+  flex-shrink: 0;
+}
+
+.item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ghost-button,
+.primary-button {
+  margin-top: 20rpx;
+  border-radius: 999rpx;
+}
+
+.primary-button {
+  background: #1f9d55;
+}

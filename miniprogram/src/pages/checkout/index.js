@@ -1,23 +1,34 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const address_1 = require("../../services/address");
-const cart_1 = require("../../services/cart");
+const order_1 = require("../../services/order");
 const auth_1 = require("../../utils/auth");
 const address_2 = require("../../utils/address");
 Page({
     data: {
         user: null,
-        cart: null,
         address: null,
+        settlement: null,
+        currentOrder: null,
+        loading: true,
+        submitting: false,
+        paying: false,
+        source: "buy_now",
+        productId: undefined,
+        quantity: 1,
     },
     onLoad(options) {
         const quantity = options.quantity ? Number(options.quantity) : 1;
         const productId = options.productId ? Number(options.productId) : undefined;
         const source = options.source === "cart" ? "cart" : "buy_now";
-        void this.loadSummary(source, productId, quantity);
+        this.setData({
+            source,
+            productId,
+            quantity,
+        });
     },
     onShow() {
-        if (!(0, auth_1.requireLogin)("/pages/checkout/index")) {
+        if (!(0, auth_1.requireLogin)()) {
             return;
         }
         this.setData({
@@ -25,14 +36,30 @@ Page({
         });
         void this.loadAddress();
     },
-    async loadSummary(source, productId, quantity) {
+    buildOrderPayload() {
+        const { source, productId, quantity, address } = this.data;
+        return {
+            source,
+            productId,
+            quantity,
+            addressId: address === null || address === void 0 ? void 0 : address.id,
+        };
+    },
+    async loadSummary() {
+        this.setData({
+            loading: true,
+        });
         try {
-            const cart = source === "cart"
-                ? await (0, cart_1.fetchCart)()
-                : await (0, cart_1.buildBuyNowCartState)(productId || 0, quantity || 1);
-            this.setData({ cart });
+            const settlement = await (0, order_1.previewOrder)(this.buildOrderPayload());
+            this.setData({
+                settlement,
+                loading: false,
+            });
         }
         catch (error) {
+            this.setData({
+                loading: false,
+            });
             wx.showToast({
                 title: error instanceof Error ? error.message : "结算信息加载失败",
                 icon: "none",
@@ -51,12 +78,17 @@ Page({
                 if (!selected) {
                     (0, address_2.clearSelectedAddressId)();
                 }
+                await this.loadSummary();
                 return;
             }
             const address = await (0, address_1.fetchDefaultAddress)();
             this.setData({ address });
+            await this.loadSummary();
         }
         catch (error) {
+            this.setData({
+                loading: false,
+            });
             wx.showToast({
                 title: error instanceof Error ? error.message : "地址加载失败",
                 icon: "none",
@@ -68,7 +100,7 @@ Page({
             url: "/pages/address/index?mode=select",
         });
     },
-    submitOrder() {
+    async submitOrder() {
         if (!this.data.address) {
             wx.showToast({
                 title: "请先选择收货地址",
@@ -76,10 +108,54 @@ Page({
             });
             return;
         }
-        wx.showToast({
-            title: "已通过登录校验，可继续接真实下单逻辑",
-            icon: "none",
-            duration: 2200,
-        });
+        if (this.data.submitting) {
+            return;
+        }
+        this.setData({ submitting: true });
+        try {
+            const currentOrder = await (0, order_1.createOrder)({
+                ...this.buildOrderPayload(),
+                addressId: this.data.address.id,
+            });
+            this.setData({
+                currentOrder,
+                submitting: false,
+            });
+            wx.showToast({
+                title: "订单已创建",
+                icon: "success",
+            });
+        }
+        catch (error) {
+            this.setData({ submitting: false });
+            wx.showToast({
+                title: error instanceof Error ? error.message : "下单失败",
+                icon: "none",
+            });
+        }
+    },
+    async payOrder() {
+        if (!this.data.currentOrder || this.data.currentOrder.status !== "pending_payment" || this.data.paying) {
+            return;
+        }
+        this.setData({ paying: true });
+        try {
+            const currentOrder = await (0, order_1.mockPayOrder)(this.data.currentOrder.id);
+            this.setData({
+                currentOrder,
+                paying: false,
+            });
+            wx.showToast({
+                title: "支付成功",
+                icon: "success",
+            });
+        }
+        catch (error) {
+            this.setData({ paying: false });
+            wx.showToast({
+                title: error instanceof Error ? error.message : "支付失败",
+                icon: "none",
+            });
+        }
     },
 });

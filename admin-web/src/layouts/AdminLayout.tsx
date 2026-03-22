@@ -13,6 +13,7 @@ function AdminLayout() {
     { key: "/", label: "工作台" },
     { key: "/categories", label: "分类管理" },
     { key: "/products", label: "商品管理" },
+    { key: "/orders", label: "订单管理" },
   ];
 
   function handleLogout() {

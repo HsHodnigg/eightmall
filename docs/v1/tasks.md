@@ -27,14 +27,14 @@
 
 目标：
 
-- 阅读 `docs/requirements.md`
+- 阅读 `docs/v1/requirements.md`
 - 输出项目技术方案、目录结构、接口草案、数据库模型草案、待确认问题清单
 
 产出：
 
-- `docs/architecture.md`
-- `docs/api-draft.md`
-- `docs/db-schema-draft.md`
+- `docs/v1/architecture.md`
+- `docs/v1/api-draft.md`
+- `docs/v1/db-schema-draft.md`
 
 验收标准：
 

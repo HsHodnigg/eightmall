@@ -34,7 +34,7 @@ Page({
   },
 
   onLoad(this: AddressFormPageInstance, options: Record<string, string>) {
-    if (!requireLogin("/pages/address-form/index")) {
+    if (!requireLogin()) {
       return;
     }
     const addressId = options.id ? Number(options.id) : 0;

@@ -28,16 +28,26 @@
 
 .input,
 .textarea {
+  display: block;
   width: 100%;
   margin-top: 14rpx;
   padding: 22rpx 20rpx;
   box-sizing: border-box;
   border-radius: 20rpx;
   background: #f7faf7;
+  color: #1f2933;
+  font-size: 28rpx;
+  line-height: 1.6;
+  border: 2rpx solid transparent;
+}
+
+.input {
+  min-height: 88rpx;
 }
 
 .textarea {
   min-height: 180rpx;
+  vertical-align: top;
 }
 
 .switch-row {

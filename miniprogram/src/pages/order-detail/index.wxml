@@ -1,0 +1,44 @@
+<view class="page">
+  <view class="state-card" wx:if="{{loading}}">订单详情加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+
+  <block wx:if="{{order}}">
+    <view class="panel">
+      <view class="head-row">
+        <view class="panel-title">订单信息</view>
+        <view class="status">{{order.statusText}}</view>
+      </view>
+      <view class="info-line">订单号：{{order.orderNo}}</view>
+      <view class="info-line">订单来源：{{order.sourceText}}</view>
+      <view class="info-line">下单时间：{{order.createdAtText}}</view>
+      <view class="info-line" wx:if="{{order.paidAtText}}">支付时间：{{order.paidAtText}}</view>
+      <view class="info-line amount-line">实付金额：{{order.finalAmountText}}</view>
+    </view>
+
+    <view class="panel" wx:if="{{order.address}}">
+      <view class="panel-title">收货地址</view>
+      <view class="info-line strong-line">{{order.address.receiverName}} {{order.address.phone}}</view>
+      <view class="info-line">{{order.address.fullAddress}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-title">商品信息</view>
+      <view class="item-row" wx:for="{{order.items}}" wx:key="productId">
+        <image class="item-cover" src="{{item.coverImage}}" mode="aspectFill" />
+        <view class="item-main">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-meta" wx:if="{{item.subtitle}}">{{item.subtitle}}</view>
+          <view class="item-meta">单价：{{item.displayPriceText}}</view>
+          <view class="item-meta">数量：{{item.quantity}}</view>
+          <view class="item-amount">小计：{{item.subtotalAmountText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-title">服务支持</view>
+      <button class="ghost-button" bindtap="contactMerchant">联系商家</button>
+      <button class="primary-button" type="primary" wx:if="{{order.status === 'pending_payment'}}" loading="{{paying}}" disabled="{{paying}}" bindtap="payOrder">立即支付</button>
+    </view>
+  </block>
+</view>

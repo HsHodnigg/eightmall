@@ -149,6 +149,12 @@ Page({
     });
   },
 
+  goOrders() {
+    wx.navigateTo({
+      url: "/pages/order-list/index",
+    });
+  },
+
   handleLogout(this: HomePageInstance) {
     clearSession();
     this.setData({
