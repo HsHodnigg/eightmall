@@ -41,7 +41,7 @@ public class CartService {
     }
 
     public AppCartResponse addItem(Long userId, AppCartAddRequest request) {
-        ProductResponse product = productService.getPublishedForApp(request.getProductId());
+        ProductResponse product = requireDirectOrderProduct(request.getProductId());
         LocalDateTime now = LocalDateTime.now();
         
         // 查找是否已存在该商品
@@ -77,7 +77,7 @@ public class CartService {
             throw new BusinessException(ApiCode.BAD_REQUEST, "quantity 和 selected 不能同时为空");
         }
         CartItemEntity entity = getExistingItem(userId, productId);
-        productService.getPublishedForApp(productId);
+        requireDirectOrderProduct(productId);
         
         Integer previousQuantity = entity.getQuantity();
         Boolean previousSelected = entity.getSelected();
@@ -166,6 +166,10 @@ public class CartService {
         for (CartItemEntity item : cartItems) {
             try {
                 ProductResponse product = productService.getPublishedForApp(item.getProductId());
+                if (!pricingService.supportsDirectOrder(product)) {
+                    invalidProductIds.add(item.getProductId());
+                    continue;
+                }
                 CartItemResponse response = new CartItemResponse();
                 response.setProductId(item.getProductId());
                 response.setQuantity(item.getQuantity());
@@ -212,5 +216,13 @@ public class CartService {
         response.setSelectedAmount(selectedAmount);
         response.setSelectedQuoteItemCount(selectedQuoteItemCount);
         return response;
+    }
+
+    private ProductResponse requireDirectOrderProduct(Long productId) {
+        ProductResponse product = productService.getPublishedForApp(productId);
+        if (!pricingService.supportsDirectOrder(product)) {
+            throw new BusinessException(ApiCode.BAD_REQUEST, "当前商品暂不支持直接下单");
+        }
+        return product;
     }
 }

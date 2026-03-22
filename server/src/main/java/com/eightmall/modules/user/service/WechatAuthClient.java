@@ -45,6 +45,12 @@ public class WechatAuthClient {
             return mockResponse;
         }
 
+        if (wechatProperties.getAppId() == null || wechatProperties.getAppId().isBlank()
+                || wechatProperties.getAppSecret() == null || wechatProperties.getAppSecret().isBlank()) {
+            log.error("wechat login misconfigured: appId/appSecret is empty while mock mode is disabled");
+            throw new BusinessException(500, "微信登录失败：微信配置不完整");
+        }
+
         log.info("calling wechat code2session api with code: {}", code);
         try {
             WechatSessionResponse response = restTemplate.getForObject(

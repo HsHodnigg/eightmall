@@ -19,9 +19,12 @@ import com.eightmall.modules.order.dto.OrderItemSnapshotResponse;
 import com.eightmall.modules.order.dto.OrderResponse;
 import com.eightmall.modules.order.dto.OrderSettlementResponse;
 import com.eightmall.modules.order.entity.OrderEntity;
+import com.eightmall.modules.order.entity.OrderItemEntity;
+import com.eightmall.modules.order.mapper.OrderItemMapper;
 import com.eightmall.modules.order.mapper.OrderMapper;
 import com.eightmall.modules.product.dto.ProductResponse;
 import com.eightmall.modules.product.service.ProductService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -38,8 +41,10 @@ import java.util.concurrent.ThreadLocalRandom;
 public class OrderService {
 
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     
     private final OrderMapper orderMapper;
+    private final OrderItemMapper orderItemMapper;
     private final ProductService productService;
     private final AddressService addressService;
     private final CartService cartService;
@@ -47,12 +52,14 @@ public class OrderService {
 
     public OrderService(
             OrderMapper orderMapper,
+            OrderItemMapper orderItemMapper,
             ProductService productService,
             AddressService addressService,
             CartService cartService,
             PricingService pricingService
     ) {
         this.orderMapper = orderMapper;
+        this.orderItemMapper = orderItemMapper;
         this.productService = productService;
         this.addressService = addressService;
         this.cartService = cartService;
@@ -89,6 +96,7 @@ public class OrderService {
         
         // 插入订单
         orderMapper.insert(entity);
+        persistOrderItems(entity.getId(), settlement.response.getItems(), now);
 
         if ("cart".equals(entity.getSource())) {
             cartService.removeItems(userId, settlement.productIdsToRemove);
@@ -419,6 +427,24 @@ public class OrderService {
         return copied;
     }
 
+    private void persistOrderItems(Long orderId, List<OrderItemSnapshotResponse> items, LocalDateTime now) {
+        for (OrderItemSnapshotResponse item : items) {
+            OrderItemEntity orderItem = new OrderItemEntity();
+            orderItem.setOrderId(orderId);
+            orderItem.setProductId(item.getProductId());
+            orderItem.setProductName(item.getName());
+            orderItem.setProductImage(item.getCoverImage());
+            orderItem.setProductPrice(item.getDisplayPrice());
+            orderItem.setQuantity(item.getQuantity());
+            orderItem.setSubtotal(item.getSubtotalAmount());
+            orderItem.setProductSnapshot(toJson(item));
+            orderItem.setCustomInfoSnapshot(normalizeJsonText(item.getCustomInfoSnapshot()));
+            orderItem.setCreatedAt(now);
+            orderItem.setUpdatedAt(now);
+            orderItemMapper.insert(orderItem);
+        }
+    }
+
     private String generateOrderNo(LocalDateTime now) {
         // 订单号格式：EM + yyyyMMddHHmmss + 6位随机数
         int random = ThreadLocalRandom.current().nextInt(100000, 1000000);
@@ -431,6 +457,27 @@ public class OrderService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private String toJson(Object value) {
+        try {
+            return OBJECT_MAPPER.writeValueAsString(value);
+        } catch (Exception exception) {
+            throw new BusinessException(ApiCode.INTERNAL_ERROR, "订单快照序列化失败");
+        }
+    }
+
+    private String normalizeJsonText(String value) {
+        String trimmed = trimToNull(value);
+        if (trimmed == null) {
+            return null;
+        }
+        try {
+            OBJECT_MAPPER.readTree(trimmed);
+            return trimmed;
+        } catch (Exception exception) {
+            return toJson(trimmed);
+        }
     }
 
     private static class OrderSettlementBundle {

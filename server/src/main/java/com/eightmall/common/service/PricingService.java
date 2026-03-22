@@ -13,7 +13,10 @@ public class PricingService {
     }
 
     public boolean supportsDirectOrder(ProductResponse product) {
-        return "fixed".equals(product.getPriceMode()) && product.getDisplayPrice() != null && product.getDisplayPrice() > 0;
+        return "standard".equals(product.getProductType())
+                && "fixed".equals(product.getPriceMode())
+                && product.getDisplayPrice() != null
+                && product.getDisplayPrice() > 0;
     }
 
     public int calculateProductSubtotal(ProductResponse product, Integer quantity) {

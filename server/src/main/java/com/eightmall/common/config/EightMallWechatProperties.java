@@ -13,9 +13,9 @@ public class EightMallWechatProperties {
     private String appId = "";
     private String appSecret = "";
     /**
-     * 是否开启 mock 模式。默认 true 方便本地开发。
+     * 是否开启 mock 模式。默认 false，避免非本地环境误用 mock 登录。
      */
-    private boolean mockEnabled = true;
+    private boolean mockEnabled = false;
 
     public String getAppId() {
         return appId;

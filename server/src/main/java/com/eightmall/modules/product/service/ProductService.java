@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.eightmall.common.constants.ApiCode;
 import com.eightmall.common.exception.BusinessException;
 import com.eightmall.common.model.PageResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.eightmall.modules.category.dto.CategoryResponse;
 import com.eightmall.modules.category.entity.CategoryEntity;
 import com.eightmall.modules.category.service.CategoryService;
@@ -28,6 +29,7 @@ import java.util.Objects;
 public class ProductService {
 
     private static final Logger log = LoggerFactory.getLogger(ProductService.class);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final ProductMapper productMapper;
     private final CategoryService categoryService;
@@ -213,9 +215,13 @@ public class ProductService {
         if ("custom".equals(productType) && "fixed".equals(priceDisplayMode)) {
             throw new BusinessException(ApiCode.BAD_REQUEST, "定制商品的价格展示模式不能为 fixed，应为 starting_from 或 quote");
         }
+        if ("custom".equals(productType)) {
+            validateJsonConfig(request.getCustomFormConfig(), "定制表单配置必须是合法 JSON");
+        }
     }
 
     private void fillEntity(ProductEntity entity, AdminProductSaveRequest request) {
+        String productType = request.getProductType() != null ? request.getProductType() : "standard";
         entity.setCategoryId(request.getCategoryId());
         entity.setName(request.getName().trim());
         entity.setSubtitle(trimToNull(request.getSubtitle()));
@@ -235,12 +241,12 @@ public class ProductService {
         entity.setNeedManualConfirm(request.getNeedManualConfirm());
         
         // T19: 商品双模式字段
-        entity.setProductType(request.getProductType() != null ? request.getProductType() : "standard");
+        entity.setProductType(productType);
         entity.setPriceDisplayMode(request.getPriceDisplayMode() != null ? request.getPriceDisplayMode() : "fixed");
-        entity.setMeasureRequired(request.getMeasureRequired() != null ? request.getMeasureRequired() : false);
-        entity.setInstallRequired(request.getInstallRequired() != null ? request.getInstallRequired() : false);
-        entity.setConsultationEnabled(request.getConsultationEnabled() != null ? request.getConsultationEnabled() : false);
-        entity.setCustomFormConfig(request.getCustomFormConfig());
+        entity.setMeasureRequired("custom".equals(productType) && request.getMeasureRequired() != null ? request.getMeasureRequired() : false);
+        entity.setInstallRequired("custom".equals(productType) && request.getInstallRequired() != null ? request.getInstallRequired() : false);
+        entity.setConsultationEnabled("custom".equals(productType) && request.getConsultationEnabled() != null ? request.getConsultationEnabled() : false);
+        entity.setCustomFormConfig("custom".equals(productType) ? trimToNull(request.getCustomFormConfig()) : null);
     }
 
     private ProductResponse toResponse(ProductEntity entity) {
@@ -317,5 +323,17 @@ public class ProductService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private void validateJsonConfig(String value, String errorMessage) {
+        String trimmed = trimToNull(value);
+        if (trimmed == null) {
+            return;
+        }
+        try {
+            OBJECT_MAPPER.readTree(trimmed);
+        } catch (Exception exception) {
+            throw new BusinessException(ApiCode.BAD_REQUEST, errorMessage);
+        }
     }
 }

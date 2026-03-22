@@ -15,6 +15,10 @@ eightmall:
   admin:
     default-account: admin
     default-password: admin123456
+  wechat:
+    app-id: your-app-id
+    app-secret: your-app-secret
+    mock-enabled: true
 
 # 使用方式：
 # 1. 复制本文件为 application-local.yml

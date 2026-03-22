@@ -655,6 +655,21 @@ function ProductsPage() {
                       label="定制表单配置"
                       name="customFormConfig"
                       extra="用于配置定制商品的表单字段，JSON 格式，可留空"
+                      rules={[
+                        {
+                          validator(_, value?: string) {
+                            if (!value || !value.trim()) {
+                              return Promise.resolve();
+                            }
+                            try {
+                              JSON.parse(value);
+                              return Promise.resolve();
+                            } catch {
+                              return Promise.reject(new Error("定制表单配置必须是合法 JSON"));
+                            }
+                          },
+                        },
+                      ]}
                     >
                       <Input.TextArea rows={4} placeholder="JSON 格式的定制表单配置（选填）" />
                     </Form.Item>
