@@ -16,7 +16,7 @@
 - `T20` 定制需求单
 - `T21` 预约量尺
 - `T22` 报价单
-- `T23` 真实支付
+- `T23` 支付闭环
 
 ## 2. 第一阶段目标
 
@@ -161,13 +161,13 @@
 - [ ] 新增系统配置模块。
 说明：建议目录为 `modules/system` 下补 `service`、`controller`、`dto`。
 - [ ] 首批配置项落库：
-说明：`merchant_contact`、`service_regions`、`deposit_default_rule`、`measure_time_slots`、`merchant_store_info`。
+说明：`merchant_contact`、`merchant_payment_info`、`service_regions`、`deposit_default_rule`、`measure_time_slots`、`merchant_store_info`。
 - [ ] 新增后台配置接口：
 说明：`GET /api/admin/system/configs`、`PATCH /api/admin/system/configs/{key}`。
 - [ ] 新增工作台汇总接口：
 说明：`GET /api/admin/dashboard/summary`。
 - [ ] 第一阶段工作台统计口径先按已存在数据计算：
-说明：商品总数、上架商品数、订单总数、待支付订单数、待发货订单数、近 7 日订单金额。
+说明：商品总数、上架商品数、订单总数、待支付/待确认收款订单数、待发货订单数、近 7 日订单金额。
 
 ## 7.4 后台开发清单
 
@@ -178,7 +178,7 @@
 - [ ] 升级 `/Users/ivanli/Documents/code/EightMall/admin-web/src/pages/dashboard/index.tsx`。
 - [ ] 将当前 T06 占位文案替换为真实工作台内容。
 - [ ] Dashboard 首屏至少展示：
-说明：商品数、订单数、待支付、待发货、近 7 日成交。
+说明：商品数、订单数、待支付/待确认收款、待发货、近 7 日成交。
 - [ ] 增加“后续能力占位卡片”。
 说明：线索、预约、报价、履约可先显示“待下一阶段接入”。
 - [ ] 视情况增加后台路由入口。

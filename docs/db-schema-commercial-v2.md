@@ -358,13 +358,17 @@
 | quotationId | bigint nullable | 报价单 ID |
 | userId | bigint | 用户 ID |
 | paymentScene | varchar(20) | `standard_full` / `custom_deposit` / `custom_balance` |
-| payChannel | varchar(20) | `wechat` |
-| status | varchar(20) | `pending` / `paid` / `failed` / `closed` / `refunded` |
+| payChannel | varchar(20) | `manual` / `wechat` |
+| status | varchar(20) | `pending` / `submitted` / `paid` / `failed` / `closed` / `refunded` |
 | requestAmount | int | 请求金额 |
 | paidAmount | int nullable | 实付金额 |
-| prepayId | varchar(100) nullable | 预支付单号 |
-| thirdPartyTradeNo | varchar(100) nullable | 三方交易号 |
-| callbackPayload | json nullable | 支付回调原文 |
+| submittedAt | datetime nullable | 用户点击“已付款”的时间 |
+| submittedRemark | varchar(255) nullable | 用户付款备注 |
+| prepayId | varchar(100) nullable | 预支付单号，后续微信支付预留 |
+| thirdPartyTradeNo | varchar(100) nullable | 三方交易号，后续微信支付预留 |
+| callbackPayload | json nullable | 支付回调原文，后续微信支付预留 |
+| confirmedBy | bigint nullable | 后台确认人 |
+| confirmedAt | datetime nullable | 后台确认时间 |
 | paidAt | datetime nullable | 支付时间 |
 | createdAt | datetime | 创建时间 |
 | updatedAt | datetime | 更新时间 |

@@ -23,7 +23,7 @@ V2 建议按以下策略升级：
 
 1. 现有 `products`、`orders`、`addresses` 接口继续保留。
 2. 商品详情、订单详情的响应对象扩展字段，但尽量不删除旧字段。
-3. 当前 `POST /api/app/orders/{orderId}/pay` 的 mock 支付语义改造成“获取真实支付参数”。
+3. 当前 `POST /api/app/orders/{orderId}/pay` 的 mock 支付语义改造成“统一支付申请接口”，首发返回付款指引，后续可扩展为微信支付参数。
 4. 新增需求单、预约、报价单、支付记录、系统配置等接口。
 
 ## 4. 用户端接口
@@ -360,7 +360,8 @@ V2 建议按以下策略升级：
 
 变更点：
 
-- 由 mock 支付改为获取微信支付参数
+- 由 mock 支付改为创建支付申请
+- V2 首发先返回轻量付款指引，后续再扩展为微信支付参数
 
 请求体建议：
 
@@ -384,24 +385,24 @@ V2 建议按以下策略升级：
 {
   "paymentRecordId": 7001,
   "paymentNo": "PM202604010001",
-  "timeStamp": "1711951212",
-  "nonceStr": "abc123",
-  "packageValue": "prepay_id=xxx",
-  "signType": "RSA",
-  "paySign": "xxxx"
+  "paymentScene": "custom_deposit",
+  "payChannel": "manual",
+  "status": "pending",
+  "amount": 20000,
+  "instruction": "请按商家收款说明完成付款，付款后点击“我已付款”"
 }
 ```
 
 说明：
 
-- 小程序端拿到支付参数后调用 `wx.requestPayment`
+- 小程序端首发阶段展示付款指引和支付状态
+- 后续接入微信支付时，可保持当前接口路径不变，按 `payChannel=wechat` 扩展响应字段
 
-### `POST /api/payment/wechat/notify`
+### `POST /api/app/payment-records/{id}/submit`
 
 说明：
 
-- 微信支付回调
-- 公网接口，不走用户端鉴权
+- 用户确认自己已付款，提交给服务端进入待确认状态
 
 ## 4.9 上传
 
@@ -661,6 +662,13 @@ V2 建议按以下策略升级：
 
 - 保留现有能力，但对定制订单需同时校验履约状态
 
+### `POST /api/admin/orders/{id}/payments/{paymentRecordId}/confirm`
+
+说明：
+
+- 后台确认收款，并回写订单支付状态或支付阶段
+- 后续接入微信支付后，此接口仍可保留给人工兜底场景
+
 ## 5.8 系统配置
 
 ### `GET /api/admin/system/configs`
@@ -706,7 +714,7 @@ V2 建议按以下策略升级：
 2. 再新增需求单接口
 3. 然后新增预约量尺接口
 4. 再做报价单接口
-5. 最后接真实支付与支付回调
+5. 最后完成支付闭环，微信支付回调可在后续迭代补齐
 
 ## 8. 说明
 
