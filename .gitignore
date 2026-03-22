@@ -8,6 +8,10 @@ dist/
 
 # Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Java
 target/
@@ -21,8 +25,15 @@ server/.m2/
 
 # Env
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.*.example
+
+# Local app configs
+server/src/main/resources/application-local.yml
+server/src/main/resources/application-*.local.yml
+server/src/main/resources/application-private.yml
+server/src/main/resources/application-*.private.yml
 
 # Miniprogram local files
 miniprogram/.idea/
@@ -32,6 +43,15 @@ miniprogram/project.private.config.json
 *.tsbuildinfo
 *.d.ts.map
 admin-web/vite.config.d.ts
+coverage/
+.cache/
 
 # Local uploads
 uploads/
+
+# Temporary files
+*.swp
+*.swo
+*.tmp
+*.temp
+*.pid

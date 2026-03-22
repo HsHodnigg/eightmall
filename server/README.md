@@ -17,9 +17,10 @@ Spring Boot 服务端工程骨架。
 
 - 用户微信登录为基础骨架实现，当前使用 `code -> mock_openId` 的方式完成最小登录闭环
 - 管理员登录为基础骨架实现，当前使用内存管理员账号
-- 默认管理员账号密码来自 `application.yml`
-  - `account: admin`
-  - `password: admin123456`
+- `application.yml` 仅保留可公开提交的公共配置
+- 本地私有配置建议放在 `application-local.yml`
+- 仓库已提供 `application-local.yml.example` 模板
+- `application.yml` 会自动尝试导入 `application-local.yml`
 - 当前未接入数据库，用户与管理员数据先走内存存储，便于先完成 T04 框架搭建
 
 接口说明与默认测试方式见：

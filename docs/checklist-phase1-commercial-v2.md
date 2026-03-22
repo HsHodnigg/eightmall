@@ -66,9 +66,9 @@
 ## 5.2 后端开发清单
 
 - [ ] 确认当前 `pom.xml` 依赖足够使用 MyBatis-Plus + MySQL，不额外引入不必要 ORM。
-- [ ] 在 `/Users/ivanli/Documents/code/EightMall/server/src/main/resources/application.yml` 增加 `spring.datasource`、MyBatis-Plus 基础配置。
+- [ ] 在 `/Users/ivanli/Documents/code/EightMall/server/src/main/resources/application.yml` 保留公共默认配置，在 `application-local.yml` 中补本地数据库和私有配置。
 - [ ] 明确开发环境配置策略。
-说明：建议增加 `application-local.yml.example` 或等价说明，避免把真实数据库账号写死进主配置。
+说明：仓库应提供 `application-local.yml.example`，真实数据库账号、JWT 密钥、管理员密码等私有配置不要写入主配置。
 - [ ] 以当前 `/Users/ivanli/Documents/code/EightMall/server/src/main/resources/sql/schema.sql` 为基础，补齐能支撑第一阶段的建表 SQL。
 - [ ] 为以下模块建立持久化能力：
 说明：分类、商品、管理员、用户、地址、订单、订单项。
@@ -110,7 +110,7 @@
 - [ ] 明确微信配置命名。
 说明：建议新增 `eightmall.wechat.app-id`、`eightmall.wechat.app-secret`、`eightmall.wechat.mock-enabled`。
 - [ ] 明确本地开发策略。
-说明：建议仅在本地环境保留 mock 开关，测试和生产环境强制真实登录。
+说明：建议仅在本地环境保留 mock 开关，测试和生产环境强制真实登录；相关私有配置优先放在 `application-local.yml` 或环境变量中。
 
 ## 6.3 后端开发清单
 

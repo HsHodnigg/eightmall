@@ -1,6 +1,8 @@
 spring:
   application:
     name: eightmall-server
+  config:
+    import: optional:classpath:application-local.yml
   servlet:
     multipart:
       max-file-size: 10MB
@@ -19,15 +21,15 @@ springdoc:
 
 eightmall:
   auth:
-    app-secret: app-secret-key-for-dev
-    admin-secret: admin-secret-key-for-dev
-    token-expire-seconds: 604800
+    app-secret: ${EIGHTMALL_AUTH_APP_SECRET:dev-app-token-secret}
+    admin-secret: ${EIGHTMALL_AUTH_ADMIN_SECRET:dev-admin-token-secret}
+    token-expire-seconds: ${EIGHTMALL_AUTH_TOKEN_EXPIRE_SECONDS:604800}
   upload:
-    dir: uploads
-    public-path: /uploads
+    dir: ${EIGHTMALL_UPLOAD_DIR:uploads}
+    public-path: ${EIGHTMALL_UPLOAD_PUBLIC_PATH:/uploads}
   admin:
-    default-account: admin
-    default-password: admin123456
+    default-account: ${EIGHTMALL_ADMIN_DEFAULT_ACCOUNT:admin}
+    default-password: ${EIGHTMALL_ADMIN_DEFAULT_PASSWORD:admin123456}
 
 logging:
   level:
