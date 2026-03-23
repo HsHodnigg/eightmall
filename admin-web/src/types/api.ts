@@ -12,7 +12,17 @@ export interface PageResponse<T> {
 }
 
 // 需求单状态枚举
-export type CustomDemandStatus = "new" | "contacted" | "measuring_scheduled" | "measuring_done" | "quoted" | "converted" | "closed";
+export const CUSTOM_DEMAND_STATUS_VALUES = [
+  "new",
+  "contacted",
+  "measuring_scheduled",
+  "measuring_done",
+  "quoted",
+  "converted",
+  "closed",
+] as const;
+
+export type CustomDemandStatus = (typeof CUSTOM_DEMAND_STATUS_VALUES)[number];
 
 // 需求单关联商品
 export interface CustomDemandProduct {

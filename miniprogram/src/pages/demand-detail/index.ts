@@ -1,10 +1,10 @@
 import { getDemandDetail } from "../../services/demand";
-import type { CustomDemand } from "../../types/demand";
-import { DEMAND_STATUS_COLOR_MAP, DEMAND_STATUS_MAP } from "../../types/demand";
+import type { CustomDemand, CustomDemandStatus } from "../../types/demand";
+import { CUSTOM_DEMAND_STATUS_FLOW, DEMAND_STATUS_COLOR_MAP, DEMAND_STATUS_MAP } from "../../types/demand";
 import { requireLogin } from "../../utils/auth";
 
 interface StatusStep {
-  status: string;
+  status: CustomDemandStatus;
   label: string;
   active: boolean;
   done: boolean;
@@ -14,7 +14,7 @@ interface DemandDetailPageData {
   loading: boolean;
   error: string;
   demand: CustomDemand | null;
-  statusColorMap: Record<string, string>;
+  statusColorMap: Record<CustomDemandStatus, string>;
   statusSteps: StatusStep[];
 }
 
@@ -22,10 +22,8 @@ interface DemandDetailPageInstance {
   data: DemandDetailPageData;
   setData(data: Partial<DemandDetailPageData>): void;
   loadDemand(id: number): Promise<void>;
-  buildStatusSteps(status: string): StatusStep[];
+  buildStatusSteps(status: CustomDemandStatus): StatusStep[];
 }
-
-const STATUS_FLOW = ["new", "contacted", "measuring_scheduled", "measuring_done", "quoted", "converted", "closed"];
 
 Page({
   data: {
@@ -62,9 +60,9 @@ Page({
     void this.loadDemand(demandId);
   },
 
-  buildStatusSteps(this: DemandDetailPageInstance, currentStatus: string): StatusStep[] {
-    const currentIndex = STATUS_FLOW.indexOf(currentStatus);
-    return STATUS_FLOW.map((status, index) => ({
+  buildStatusSteps(this: DemandDetailPageInstance, currentStatus: CustomDemandStatus): StatusStep[] {
+    const currentIndex = CUSTOM_DEMAND_STATUS_FLOW.indexOf(currentStatus);
+    return CUSTOM_DEMAND_STATUS_FLOW.map((status, index) => ({
       status,
       label: DEMAND_STATUS_MAP[status] || status,
       active: status === currentStatus,

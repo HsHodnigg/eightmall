@@ -3,7 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const demand_1 = require("../../services/demand");
 const demand_2 = require("../../types/demand");
 const auth_1 = require("../../utils/auth");
-const STATUS_FLOW = ["new", "contacted", "measuring_scheduled", "measuring_done", "quoted", "converted", "closed"];
 Page({
     data: {
         loading: true,
@@ -38,8 +37,8 @@ Page({
         void this.loadDemand(demandId);
     },
     buildStatusSteps(currentStatus) {
-        const currentIndex = STATUS_FLOW.indexOf(currentStatus);
-        return STATUS_FLOW.map((status, index) => ({
+        const currentIndex = demand_2.CUSTOM_DEMAND_STATUS_FLOW.indexOf(currentStatus);
+        return demand_2.CUSTOM_DEMAND_STATUS_FLOW.map((status, index) => ({
             status,
             label: demand_2.DEMAND_STATUS_MAP[status] || status,
             active: status === currentStatus,

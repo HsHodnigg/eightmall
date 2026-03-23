@@ -15,32 +15,15 @@ import {
 } from "antd";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { FileTextOutlined } from "@ant-design/icons";
+import {
+  CUSTOM_DEMAND_STATUS_FILTER_OPTIONS,
+  CUSTOM_DEMAND_STATUS_META,
+} from "@/constants/customDemandStatus";
 import { addFollowRecord, getDemandDetail, getDemandList, updateDemandStatus } from "@/services/demand";
 import type { CustomDemand, CustomDemandStatus } from "@/types/api";
 
-const STATUS_OPTIONS = [
-  { label: "全部状态", value: "" },
-  { label: "新需求", value: "new" },
-  { label: "已联系", value: "contacted" },
-  { label: "已安排量尺", value: "measuring_scheduled" },
-  { label: "量尺完成", value: "measuring_done" },
-  { label: "已报价", value: "quoted" },
-  { label: "已转化", value: "converted" },
-  { label: "已关闭", value: "closed" },
-] as const;
-
-const STATUS_MAP: Record<CustomDemandStatus, { color: string; text: string }> = {
-  new: { color: "gold", text: "新需求" },
-  contacted: { color: "blue", text: "已联系" },
-  measuring_scheduled: { color: "cyan", text: "已安排量尺" },
-  measuring_done: { color: "purple", text: "量尺完成" },
-  quoted: { color: "green", text: "已报价" },
-  converted: { color: "orange", text: "已转化" },
-  closed: { color: "default", text: "已关闭" },
-};
-
 function formatStatus(status: CustomDemandStatus) {
-  return STATUS_MAP[status] ?? { color: "default", text: status };
+  return CUSTOM_DEMAND_STATUS_META[status] ?? { color: "default", text: status };
 }
 
 function formatDateTime(value?: string | null) {
@@ -240,7 +223,7 @@ function DemandsPage() {
             <Select
               value={status}
               style={{ width: 140 }}
-              options={STATUS_OPTIONS as unknown as { label: string; value: string }[]}
+              options={CUSTOM_DEMAND_STATUS_FILTER_OPTIONS as unknown as { label: string; value: string }[]}
               onChange={(value) => setStatus(value as CustomDemandStatus | "")}
             />
             <Input.Search
@@ -411,7 +394,9 @@ function DemandsPage() {
                       value={newStatus}
                       style={{ width: 160 }}
                       placeholder="选择目标状态"
-                      options={STATUS_OPTIONS.filter((opt) => opt.value !== "" && opt.value !== currentDemand.status)}
+                      options={CUSTOM_DEMAND_STATUS_FILTER_OPTIONS.filter(
+                        (option) => option.value !== "" && option.value !== currentDemand.status,
+                      )}
                       onChange={(value) => {
                         setNewStatus(value as CustomDemandStatus);
                         setClosedReason("");

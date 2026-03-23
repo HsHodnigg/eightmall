@@ -4,8 +4,9 @@
   "private": true,
   "description": "EightMall 微信小程序原生工程骨架",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json"
+    "check:contracts": "node ../scripts/validate-domain-contracts.mjs",
+    "typecheck": "npm run check:contracts && tsc --noEmit",
+    "build": "npm run check:contracts && tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "miniprogram-api-typings": "^3.12.0",

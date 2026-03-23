@@ -18,6 +18,20 @@ export interface CustomDemandProduct {
   productType: string;
 }
 
+export const CUSTOM_DEMAND_STATUS_VALUES = [
+  "new",
+  "contacted",
+  "measuring_scheduled",
+  "measuring_done",
+  "quoted",
+  "converted",
+  "closed",
+] as const;
+
+export type CustomDemandStatus = (typeof CUSTOM_DEMAND_STATUS_VALUES)[number];
+
+export const CUSTOM_DEMAND_STATUS_FLOW = [...CUSTOM_DEMAND_STATUS_VALUES] as const;
+
 /**
  * 定制需求单响应。
  */
@@ -26,7 +40,7 @@ export interface CustomDemand {
   demandNo: string;
   userId: number;
   productId: number;
-  status: string;
+  status: CustomDemandStatus;
   demandType: string | null;
   contactName: string;
   contactPhone: string;
@@ -97,7 +111,7 @@ export interface CustomDemandCreateRequest {
  * 需求列表查询参数。
  */
 export interface CustomDemandListParams {
-  status?: string;
+  status?: CustomDemandStatus;
   page?: number;
   pageSize?: number;
 }
@@ -105,7 +119,7 @@ export interface CustomDemandListParams {
 /**
  * 需求单状态枚举。
  */
-export const DEMAND_STATUS_MAP: Record<string, string> = {
+export const DEMAND_STATUS_MAP: Record<CustomDemandStatus, string> = {
   new: "待跟进",
   contacted: "已联系",
   measuring_scheduled: "量尺安排中",
@@ -118,7 +132,7 @@ export const DEMAND_STATUS_MAP: Record<string, string> = {
 /**
  * 需求单状态对应颜色。
  */
-export const DEMAND_STATUS_COLOR_MAP: Record<string, string> = {
+export const DEMAND_STATUS_COLOR_MAP: Record<CustomDemandStatus, string> = {
   new: "#f0ad4e",
   contacted: "#5bc0de",
   measuring_scheduled: "#0275d8",

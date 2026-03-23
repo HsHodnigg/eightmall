@@ -1,6 +1,16 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DEMAND_STATUS_COLOR_MAP = exports.DEMAND_STATUS_MAP = void 0;
+exports.DEMAND_STATUS_COLOR_MAP = exports.DEMAND_STATUS_MAP = exports.CUSTOM_DEMAND_STATUS_FLOW = exports.CUSTOM_DEMAND_STATUS_VALUES = void 0;
+exports.CUSTOM_DEMAND_STATUS_VALUES = [
+    "new",
+    "contacted",
+    "measuring_scheduled",
+    "measuring_done",
+    "quoted",
+    "converted",
+    "closed",
+];
+exports.CUSTOM_DEMAND_STATUS_FLOW = [...exports.CUSTOM_DEMAND_STATUS_VALUES];
 /**
  * 需求单状态枚举。
  */

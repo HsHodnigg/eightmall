@@ -1,5 +1,8 @@
 package com.eightmall.common.constants;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 定制需求单状态常量。
  */
@@ -26,6 +29,28 @@ public final class CustomDemandStatus {
     /** 已关闭 */
     public static final String CLOSED = "closed";
 
+    /** 完整状态集合，作为后端状态校验的单一真相源。 */
+    public static final List<String> ALL = List.of(
+            NEW,
+            CONTACTED,
+            MEASURING_SCHEDULED,
+            MEASURING_DONE,
+            QUOTED,
+            CONVERTED,
+            CLOSED
+    );
+
+    /** 合法状态流转表。 */
+    public static final Map<String, List<String>> TRANSITIONS = Map.of(
+            NEW, List.of(CONTACTED, CLOSED),
+            CONTACTED, List.of(MEASURING_SCHEDULED, CLOSED),
+            MEASURING_SCHEDULED, List.of(MEASURING_DONE, CLOSED),
+            MEASURING_DONE, List.of(QUOTED, CLOSED),
+            QUOTED, List.of(CONVERTED, CLOSED),
+            CONVERTED, List.of(CLOSED),
+            CLOSED, List.of()
+    );
+
     private CustomDemandStatus() {
     }
 
@@ -33,13 +58,7 @@ public final class CustomDemandStatus {
      * 判断状态是否有效。
      */
     public static boolean isValid(String status) {
-        return NEW.equals(status)
-                || CONTACTED.equals(status)
-                || MEASURING_SCHEDULED.equals(status)
-                || MEASURING_DONE.equals(status)
-                || QUOTED.equals(status)
-                || CONVERTED.equals(status)
-                || CLOSED.equals(status);
+        return ALL.contains(status);
     }
 
     /**
@@ -58,26 +77,9 @@ public final class CustomDemandStatus {
         if (currentStatus == null || targetStatus == null) {
             return false;
         }
-        // 已关闭为终态，不允许再流转
-        if (CLOSED.equals(currentStatus)) {
+        if (!isValid(currentStatus) || !isValid(targetStatus)) {
             return false;
         }
-        // 任何非终态都可以关闭
-        if (CLOSED.equals(targetStatus)) {
-            return true;
-        }
-        // 已转化状态只能关闭，不能转到其他状态
-        if (CONVERTED.equals(currentStatus)) {
-            return false;
-        }
-        // 正常流转顺序
-        return switch (currentStatus) {
-            case NEW -> CONTACTED.equals(targetStatus);
-            case CONTACTED -> MEASURING_SCHEDULED.equals(targetStatus);
-            case MEASURING_SCHEDULED -> MEASURING_DONE.equals(targetStatus);
-            case MEASURING_DONE -> QUOTED.equals(targetStatus);
-            case QUOTED -> CONVERTED.equals(targetStatus);
-            default -> false;
-        };
+        return TRANSITIONS.getOrDefault(currentStatus, List.of()).contains(targetStatus);
     }
 }

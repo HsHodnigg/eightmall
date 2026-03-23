@@ -1,0 +1,54 @@
+{
+  "domain": "custom-demand",
+  "updatedForTask": "T20",
+  "purpose": "EightMall 定制需求单跨文档、后端、后台和小程序的统一状态契约。",
+  "sourcePriority": [
+    "docs/contracts/custom-demand-status.contract.json",
+    "docs/db-schema-commercial-v2.md",
+    "server/src/main/resources/sql/custom_demand.sql",
+    "docs/api-commercial-v2.md",
+    "docs/checklist-phase2-commercial-v2.md"
+  ],
+  "statusOrder": [
+    "new",
+    "contacted",
+    "measuring_scheduled",
+    "measuring_done",
+    "quoted",
+    "converted",
+    "closed"
+  ],
+  "minimumChecklistCoverage": [
+    "new",
+    "contacted",
+    "measuring_scheduled",
+    "quoted",
+    "closed"
+  ],
+  "transitions": {
+    "new": [
+      "contacted",
+      "closed"
+    ],
+    "contacted": [
+      "measuring_scheduled",
+      "closed"
+    ],
+    "measuring_scheduled": [
+      "measuring_done",
+      "closed"
+    ],
+    "measuring_done": [
+      "quoted",
+      "closed"
+    ],
+    "quoted": [
+      "converted",
+      "closed"
+    ],
+    "converted": [
+      "closed"
+    ],
+    "closed": []
+  }
+}
