@@ -1,0 +1,90 @@
+<view class="page">
+  <view class="state-card" wx:if="{{loading}}">需求单加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+
+  <block wx:if="{{demand}}">
+    <!-- 状态进度 -->
+    <view class="panel">
+      <view class="head-row">
+        <view class="panel-title">需求进度</view>
+        <view class="status-tag" style="background: {{statusColorMap[demand.status] || '#999'}}">
+          {{demand.statusText}}
+        </view>
+      </view>
+      <view class="status-steps">
+        <view
+          class="step-item {{item.done ? 'step-done' : ''}} {{item.active ? 'step-active' : ''}}"
+          wx:for="{{statusSteps}}"
+          wx:key="status"
+        >
+          <view class="step-dot"></view>
+          <view class="step-label">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 需求单信息 -->
+    <view class="panel">
+      <view class="panel-title">需求单信息</view>
+      <view class="info-line">需求单号：{{demand.demandNo}}</view>
+      <view class="info-line">创建时间：{{demand.createdAtText}}</view>
+    </view>
+
+    <!-- 关联商品 -->
+    <view class="panel" wx:if="{{demand.product}}">
+      <view class="panel-title">关联商品</view>
+      <view class="product-row">
+        <image class="product-cover" src="{{demand.product.coverImage}}" mode="aspectFill" />
+        <view class="product-name">{{demand.product.name}}</view>
+      </view>
+    </view>
+
+    <!-- 联系方式 -->
+    <view class="panel">
+      <view class="panel-title">联系方式</view>
+      <view class="info-line strong-line">{{demand.contactName}} {{demand.contactPhone}}</view>
+    </view>
+
+    <!-- 需求说明 -->
+    <view class="panel">
+      <view class="panel-title">需求说明</view>
+      <view class="info-line" wx:if="{{demand.sizeText}}">尺寸说明：{{demand.sizeText}}</view>
+      <view class="info-line" wx:if="{{demand.budgetText}}">预算范围：{{demand.budgetText}}</view>
+      <view class="info-line" wx:if="{{demand.stylePreference}}">风格偏好：{{demand.stylePreference}}</view>
+      <view class="info-line" wx:if="{{demand.materialPreference}}">材质偏好：{{demand.materialPreference}}</view>
+      <view class="info-line" wx:if="{{demand.colorPreference}}">颜色偏好：{{demand.colorPreference}}</view>
+      <view class="info-line" wx:if="{{demand.remark}}">补充说明：{{demand.remark}}</view>
+      <view class="info-line hint-line" wx:if="{{!demand.sizeText && !demand.budgetText && !demand.remark}}">
+        暂无补充说明
+      </view>
+    </view>
+
+    <!-- 附件图片 -->
+    <view class="panel" wx:if="{{demand.files && demand.files.length}}">
+      <view class="panel-title">参考图片</view>
+      <view class="file-list">
+        <image
+          class="file-image"
+          wx:for="{{demand.files}}"
+          wx:key="id"
+          src="{{item.fileUrl}}"
+          mode="aspectFill"
+          data-url="{{item.fileUrl}}"
+          bindtap="previewImage"
+        />
+      </view>
+    </view>
+
+    <!-- 商家跟进 -->
+    <view class="panel" wx:if="{{demand.latestFollowRecord}}">
+      <view class="panel-title">商家跟进</view>
+      <view class="follow-content">{{demand.latestFollowRecord}}</view>
+    </view>
+
+    <!-- 服务支持 -->
+    <view class="panel">
+      <view class="panel-title">服务支持</view>
+      <button class="ghost-button" bindtap="contactMerchant">联系商家</button>
+    </view>
+  </block>
+</view>

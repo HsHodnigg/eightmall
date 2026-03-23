@@ -206,9 +206,12 @@ Page({
     if (!product) {
       return;
     }
-    wx.showToast({
-      title: "功能即将上线",
-      icon: "none",
+    const redirect = `/pages/demand-form/index?productId=${product.id}&productName=${encodeURIComponent(product.name)}`;
+    if (!requireLogin(redirect)) {
+      return;
+    }
+    wx.navigateTo({
+      url: redirect,
     });
   },
 

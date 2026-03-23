@@ -10,7 +10,11 @@
     "pages/order-detail/index",
     "pages/address/index",
     "pages/address-form/index",
-    "pages/checkout/index"
+    "pages/checkout/index",
+    "pages/demand-form/index",
+    "pages/my-demands/index",
+    "pages/demand-detail/index",
+    "pages/profile/index"
   ],
   "window": {
     "navigationBarTitleText": "miniprogram",

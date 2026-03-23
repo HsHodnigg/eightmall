@@ -66,6 +66,7 @@
     <button class="ghost-button" bindtap="goOrders">我的订单</button>
     <button class="ghost-button" bindtap="goAddress">地址管理</button>
     <button class="primary-button" type="primary" bindtap="goCheckout">进入下单流程</button>
+    <button class="ghost-button" bindtap="goProfile">个人中心</button>
     <button class="ghost-button" bindtap="handleLogout">退出登录</button>
   </view>
 

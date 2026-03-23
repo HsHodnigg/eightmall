@@ -124,6 +124,11 @@ Page({
             url: "/pages/order-list/index",
         });
     },
+    goProfile() {
+        wx.navigateTo({
+            url: "/pages/profile/index",
+        });
+    },
     handleLogout() {
         (0, auth_2.clearSession)();
         this.setData({

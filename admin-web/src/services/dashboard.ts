@@ -7,6 +7,9 @@ export interface DashboardSummary {
   pendingPaymentOrders: number;
   paidOrders: number;
   recentSevenDaysAmount: number;
+  newDemandCount: number;
+  pendingContactCount: number;
+  totalDemandCount: number;
 }
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {

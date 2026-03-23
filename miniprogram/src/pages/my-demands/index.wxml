@@ -1,0 +1,48 @@
+<view class="page">
+  <view class="state-card" wx:if="{{loading}}">需求单加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+  <view class="state-card" wx:if="{{!loading && !error && !demands.length}}">
+    <view class="empty-text">暂无定制需求记录</view>
+    <view class="empty-hint">从商品详情页可以发起定制需求</view>
+  </view>
+
+  <view class="demand-list" wx:if="{{demands.length}}">
+    <view
+      class="demand-card"
+      wx:for="{{demands}}"
+      wx:for-item="demand"
+      wx:key="id"
+      data-id="{{demand.id}}"
+      bindtap="goDetail"
+    >
+      <view class="demand-head">
+        <view class="demand-no">{{demand.demandNo}}</view>
+        <view class="status-tag" style="background: {{statusColorMap[demand.status] || '#999'}}">
+          {{demand.statusText}}
+        </view>
+      </view>
+      <view class="demand-product" wx:if="{{demand.product}}">
+        <image class="product-cover" src="{{demand.product.coverImage}}" mode="aspectFill" />
+        <view class="product-name">{{demand.product.name}}</view>
+      </view>
+      <view class="demand-info">
+        <view class="info-row">
+          <text class="info-label">联系人：</text>
+          <text class="info-value">{{demand.contactName}} {{demand.contactPhone}}</text>
+        </view>
+        <view class="info-row" wx:if="{{demand.budgetText}}">
+          <text class="info-label">预算：</text>
+          <text class="info-value">{{demand.budgetText}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">创建时间：</text>
+          <text class="info-value">{{demand.createdAtText}}</text>
+        </view>
+      </view>
+      <view class="demand-follow" wx:if="{{demand.latestFollowRecord}}">
+        <text class="follow-label">最新跟进：</text>
+        <text class="follow-content">{{demand.latestFollowRecord}}</text>
+      </view>
+    </view>
+  </view>
+</view>

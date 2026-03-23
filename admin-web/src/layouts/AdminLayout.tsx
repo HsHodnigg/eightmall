@@ -2,7 +2,7 @@ import { Button, Layout, Menu, Space, Typography } from "antd";
 import type { MenuProps } from "antd";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { clearAdminSession, getAdminProfile } from "@/utils/storage";
-import { SettingOutlined } from "@ant-design/icons";
+import { FileTextOutlined, SettingOutlined } from "@ant-design/icons";
 
 const { Header, Sider, Content } = Layout;
 
@@ -15,6 +15,7 @@ function AdminLayout() {
     { key: "/categories", label: "分类管理" },
     { key: "/products", label: "商品管理" },
     { key: "/orders", label: "订单管理" },
+    { key: "/demands", label: "需求单管理", icon: <FileTextOutlined /> },
     { key: "/settings", label: "系统配置", icon: <SettingOutlined /> },
   ];
 

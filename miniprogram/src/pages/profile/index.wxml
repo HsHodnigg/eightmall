@@ -1,0 +1,49 @@
+<view class="page">
+  <!-- 头部区域 -->
+  <view class="header-card" wx:if="{{userReady}}">
+    <view class="user-info" bindtap="{{hasLogin ? '' : 'goLogin'}}">
+      <image 
+        class="avatar" 
+        src="{{hasLogin && user.avatar ? user.avatar : '/assets/default-avatar.png'}}" 
+        mode="aspectFill"
+      ></image>
+      <view class="user-detail">
+        <view class="nickname">{{hasLogin && user ? (user.nickname || '微信用户') : '点击登录'}}</view>
+        <view class="desc" wx:if="{{hasLogin}}">欢迎回来</view>
+        <view class="desc" wx:else>登录后享受更多服务</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单列表 -->
+  <view class="menu-card">
+    <view class="menu-item" bindtap="goMyDemands">
+      <view class="menu-icon icon-demand">📄</view>
+      <view class="menu-text">我的需求</view>
+      <view class="menu-arrow">›</view>
+    </view>
+
+    <view class="menu-item" bindtap="goOrders">
+      <view class="menu-icon icon-order">📦</view>
+      <view class="menu-text">我的订单</view>
+      <view class="menu-arrow">›</view>
+    </view>
+
+    <view class="menu-item" bindtap="goAddress">
+      <view class="menu-icon icon-address">📍</view>
+      <view class="menu-text">收货地址</view>
+      <view class="menu-arrow">›</view>
+    </view>
+
+    <button class="menu-item contact-btn" open-type="contact">
+      <view class="menu-icon icon-contact">💬</view>
+      <view class="menu-text">联系客服</view>
+      <view class="menu-arrow">›</view>
+    </button>
+  </view>
+
+  <!-- 退出登录按钮 -->
+  <view class="logout-section" wx:if="{{hasLogin}}">
+    <button class="logout-btn" bindtap="handleLogout">退出登录</button>
+  </view>
+</view>

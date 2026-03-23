@@ -155,6 +155,12 @@ Page({
     });
   },
 
+  goProfile() {
+    wx.navigateTo({
+      url: "/pages/profile/index",
+    });
+  },
+
   handleLogout(this: HomePageInstance) {
     clearSession();
     this.setData({

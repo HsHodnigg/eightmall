@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Card, Col, Row, Spin, Statistic, Typography, message } from "antd";
+import { useNavigate } from "react-router-dom";
+import { Card, Col, Row, Spin, Statistic, Typography, message, Badge } from "antd";
 import {
   ShoppingOutlined,
   CheckCircleOutlined,
@@ -7,10 +8,14 @@ import {
   ClockCircleOutlined,
   SendOutlined,
   DollarOutlined,
+  FormOutlined,
+  PhoneOutlined,
+  UnorderedListOutlined,
 } from "@ant-design/icons";
 import { getDashboardSummary, DashboardSummary } from "@/services/dashboard";
 
 function DashboardPage() {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
 
@@ -110,6 +115,56 @@ function DashboardPage() {
               value={summary?.paidOrders ?? 0}
               prefix={<SendOutlined />}
               valueStyle={{ color: "#eb2f96" }}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* 需求单统计卡片 */}
+      <Typography.Title level={5} style={{ marginTop: 32, marginBottom: 16 }}>
+        定制需求
+      </Typography.Title>
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={8}>
+          <Badge.Ribbon text="待处理" color="orange">
+            <Card
+              hoverable
+              onClick={() => navigate("/demands?status=new")}
+              style={{ cursor: "pointer" }}
+            >
+              <Statistic
+                title="新需求"
+                value={summary?.newDemandCount ?? 0}
+                prefix={<FormOutlined />}
+                valueStyle={{ color: "#fa8c16" }}
+              />
+            </Card>
+          </Badge.Ribbon>
+        </Col>
+        <Col xs={24} sm={8}>
+          <Card
+            hoverable
+            onClick={() => navigate("/demands?status=new")}
+            style={{ cursor: "pointer" }}
+          >
+            <Statistic
+              title="待联系"
+              value={summary?.pendingContactCount ?? 0}
+              prefix={<PhoneOutlined />}
+              valueStyle={{ color: "#1677ff" }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} sm={8}>
+          <Card
+            hoverable
+            onClick={() => navigate("/demands")}
+            style={{ cursor: "pointer" }}
+          >
+            <Statistic
+              title="总需求"
+              value={summary?.totalDemandCount ?? 0}
+              prefix={<UnorderedListOutlined />}
             />
           </Card>
         </Col>

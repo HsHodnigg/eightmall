@@ -17,6 +17,12 @@ public class DashboardSummaryResponse {
 
     private long recentSevenDaysAmount;
 
+    private long newDemandCount;
+
+    private long pendingContactCount;
+
+    private long totalDemandCount;
+
     public long getTotalProducts() {
         return totalProducts;
     }
@@ -63,5 +69,29 @@ public class DashboardSummaryResponse {
 
     public void setRecentSevenDaysAmount(long recentSevenDaysAmount) {
         this.recentSevenDaysAmount = recentSevenDaysAmount;
+    }
+
+    public long getNewDemandCount() {
+        return newDemandCount;
+    }
+
+    public void setNewDemandCount(long newDemandCount) {
+        this.newDemandCount = newDemandCount;
+    }
+
+    public long getPendingContactCount() {
+        return pendingContactCount;
+    }
+
+    public void setPendingContactCount(long pendingContactCount) {
+        this.pendingContactCount = pendingContactCount;
+    }
+
+    public long getTotalDemandCount() {
+        return totalDemandCount;
+    }
+
+    public void setTotalDemandCount(long totalDemandCount) {
+        this.totalDemandCount = totalDemandCount;
     }
 }

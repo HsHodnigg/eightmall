@@ -1,0 +1,216 @@
+<view class="page">
+  <view class="panel">
+    <view class="panel-title">基本信息</view>
+    <view class="product-info" wx:if="{{productName}}">
+      <text class="label">关联商品：</text>
+      <text class="value">{{productName}}</text>
+    </view>
+    <view class="form-item">
+      <text class="form-label required">联系人</text>
+      <input
+        class="form-input"
+        type="text"
+        placeholder="请输入联系人姓名"
+        value="{{contactName}}"
+        data-field="contactName"
+        bindinput="handleInputChange"
+      />
+    </view>
+    <view class="form-item">
+      <text class="form-label required">联系电话</text>
+      <input
+        class="form-input"
+        type="number"
+        placeholder="请输入手机号"
+        maxlength="11"
+        value="{{contactPhone}}"
+        data-field="contactPhone"
+        bindinput="handleInputChange"
+      />
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">地址信息</view>
+    <view class="form-item">
+      <text class="form-label">所在地区</text>
+      <picker mode="region" bindchange="handleRegionChange" value="{{region}}">
+        <view class="form-picker {{regionText ? '' : 'placeholder'}}">
+          {{regionText || '请选择省/市/区'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label">小区/项目名称</text>
+      <input
+        class="form-input"
+        type="text"
+        placeholder="请输入小区或项目名称"
+        value="{{communityName}}"
+        data-field="communityName"
+        bindinput="handleInputChange"
+      />
+    </view>
+    <view class="form-item">
+      <text class="form-label">详细地址</text>
+      <input
+        class="form-input"
+        type="text"
+        placeholder="请输入详细地址（楼栋、门牌号等）"
+        value="{{detailAddress}}"
+        data-field="detailAddress"
+        bindinput="handleInputChange"
+      />
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">需求偏好</view>
+    <view class="form-item">
+      <text class="form-label">风格偏好</text>
+      <input
+        class="form-input"
+        type="text"
+        placeholder="如：现代简约、中式、欧式等"
+        value="{{stylePreference}}"
+        data-field="stylePreference"
+        bindinput="handleInputChange"
+      />
+    </view>
+    <view class="form-item">
+      <text class="form-label">材质偏好</text>
+      <input
+        class="form-input"
+        type="text"
+        placeholder="如：实木、板材、大理石等"
+        value="{{materialPreference}}"
+        data-field="materialPreference"
+        bindinput="handleInputChange"
+      />
+    </view>
+    <view class="form-item">
+      <text class="form-label">颜色偏好</text>
+      <input
+        class="form-input"
+        type="text"
+        placeholder="如：白色、原木色、深灰等"
+        value="{{colorPreference}}"
+        data-field="colorPreference"
+        bindinput="handleInputChange"
+      />
+    </view>
+    <view class="form-item switch-item">
+      <text class="form-label">是否需要安装</text>
+      <switch color="#1f9d55" checked="{{installRequired}}" bindchange="handleSwitchChange" />
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">量尺安排</view>
+    <view class="form-item">
+      <text class="form-label">期望量尺日期</text>
+      <picker mode="date" bindchange="handleDateChange" value="{{preferredMeasureDate}}" start="{{today}}">
+        <view class="form-picker {{preferredMeasureDate ? '' : 'placeholder'}}">
+          {{preferredMeasureDate || '请选择日期'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label">期望时间段</text>
+      <picker bindchange="handleTimeSlotChange" value="{{measureTimeSlotIndex}}" range="{{timeSlotOptions}}">
+        <view class="form-picker {{measureTimeSlotIndex >= 0 ? '' : 'placeholder'}}">
+          {{measureTimeSlotIndex >= 0 ? timeSlotOptions[measureTimeSlotIndex] : '请选择时间段'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">尺寸与预算</view>
+    <view class="form-item">
+      <text class="form-label">尺寸说明</text>
+      <input
+        class="form-input"
+        type="text"
+        placeholder="如：长2.4m，高2.8m"
+        value="{{sizeText}}"
+        data-field="sizeText"
+        bindinput="handleInputChange"
+      />
+    </view>
+    <view class="form-item budget-row">
+      <text class="form-label">预算范围（元）</text>
+      <view class="budget-inputs">
+        <input
+          class="budget-input"
+          type="digit"
+          placeholder="最低"
+          value="{{budgetMin}}"
+          data-field="budgetMin"
+          bindinput="handleInputChange"
+        />
+        <text class="budget-separator">-</text>
+        <input
+          class="budget-input"
+          type="digit"
+          placeholder="最高"
+          value="{{budgetMax}}"
+          data-field="budgetMax"
+          bindinput="handleInputChange"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">补充说明与图片</view>
+    <view class="form-item">
+      <text class="form-label">补充说明</text>
+      <textarea
+        class="form-textarea"
+        placeholder="请描述您的定制需求及其他特殊要求"
+        value="{{remark}}"
+        data-field="remark"
+        bindinput="handleInputChange"
+        maxlength="500"
+      />
+    </view>
+    <view class="form-item">
+      <text class="form-label">参考图片</text>
+      <view class="upload-hint">支持上传户型图、现场图等，最多2张，每张不超过5MB</view>
+      <view class="image-list">
+        <view class="image-item" wx:for="{{localImages}}" wx:key="*this">
+          <image
+            class="preview-image"
+            src="{{item}}"
+            mode="aspectFill"
+            data-url="{{item}}"
+            bindtap="previewImage"
+          />
+          <view class="remove-btn" data-index="{{index}}" bindtap="removeImage">×</view>
+        </view>
+        <view class="upload-btn" wx:if="{{localImages.length < 2}}" bindtap="chooseImage">
+          <view class="upload-icon">+</view>
+          <view class="upload-text">添加图片</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+
+  <view class="action-bar">
+    <button
+      class="submit-btn"
+      type="primary"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+      bindtap="submitDemand"
+    >
+      提交需求
+    </button>
+  </view>
+</view>
