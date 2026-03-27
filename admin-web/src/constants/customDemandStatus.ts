@@ -2,7 +2,7 @@ import type { CustomDemandStatus } from "@/types/api";
 
 export const CUSTOM_DEMAND_STATUS_FILTER_OPTIONS = [
   { label: "全部状态", value: "" },
-  { label: "新需求", value: "new" },
+  { label: "待跟进", value: "new" },
   { label: "已联系", value: "contacted" },
   { label: "已安排量尺", value: "measuring_scheduled" },
   { label: "量尺完成", value: "measuring_done" },
@@ -12,7 +12,7 @@ export const CUSTOM_DEMAND_STATUS_FILTER_OPTIONS = [
 ] as const satisfies ReadonlyArray<{ label: string; value: CustomDemandStatus | "" }>;
 
 export const CUSTOM_DEMAND_STATUS_META: Record<CustomDemandStatus, { color: string; text: string }> = {
-  new: { color: "gold", text: "新需求" },
+  new: { color: "gold", text: "待跟进" },
   contacted: { color: "blue", text: "已联系" },
   measuring_scheduled: { color: "cyan", text: "已安排量尺" },
   measuring_done: { color: "purple", text: "量尺完成" },

@@ -49,6 +49,7 @@
 ## 5. 当前已落地契约
 
 - [custom-demand-status.contract.json](/Users/ivanli/Documents/code/EightMall/docs/contracts/custom-demand-status.contract.json)
+- [measure-appointment-status.contract.json](/Users/ivanli/Documents/code/EightMall/docs/contracts/measure-appointment-status.contract.json)
 
 ## 6. 本地校验
 
@@ -58,7 +59,7 @@
 node scripts/validate-domain-contracts.mjs
 ```
 
-当前脚本会校验定制需求单状态在以下位置是否一致：
+当前脚本会校验定制需求单、量尺预约的关键契约在以下位置是否一致：
 
 - 契约文件
 - `db-schema` 文档

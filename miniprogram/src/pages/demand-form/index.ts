@@ -26,6 +26,7 @@ interface DemandFormPageData {
   preferredMeasureDate: string;
   measureTimeSlot: string;
   measureTimeSlotIndex: number;
+  today: string;
   // 尺寸与预算
   sizeText: string;
   budgetMin: string;
@@ -49,6 +50,17 @@ const PHONE_PATTERN = /^1[3-9]\d{9}$/;
 const MAX_IMAGE_COUNT = 2;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
+/**
+ * 获取今日日期字符串。
+ */
+function getTodayDateString() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 Page({
   data: {
     productId: 0,
@@ -69,6 +81,7 @@ Page({
     preferredMeasureDate: "",
     measureTimeSlot: "",
     measureTimeSlotIndex: -1,
+    today: getTodayDateString(),
     // 尺寸与预算
     sizeText: "",
     budgetMin: "",
@@ -78,7 +91,18 @@ Page({
     uploadedFiles: [],
     submitting: false,
     // 选项数据
-    timeSlotOptions: ["上午(9:00-12:00)", "下午(13:00-17:00)", "晚上(18:00-21:00)"],
+    timeSlotOptions: [
+      "09:00-10:00",
+      "10:00-11:00",
+      "11:00-12:00",
+      "13:00-14:00",
+      "14:00-15:00",
+      "15:00-16:00",
+      "16:00-17:00",
+      "18:00-19:00",
+      "19:00-20:00",
+      "20:00-21:00",
+    ],
   },
 
   onLoad(this: DemandFormPageInstance, options: Record<string, string>) {
@@ -122,10 +146,10 @@ Page({
 
   handleTimeSlotChange(this: DemandFormPageInstance, event: WechatMiniprogram.PickerChange) {
     const index = Number(event.detail.value);
-    const timeSlotValues = ["morning", "afternoon", "evening"];
+    // 直接使用选项文字作为值（如 "09:00-10:00"），后端 VARCHAR(30) 可存储
     this.setData({
       measureTimeSlotIndex: index,
-      measureTimeSlot: timeSlotValues[index],
+      measureTimeSlot: this.data.timeSlotOptions[index],
     });
   },
 

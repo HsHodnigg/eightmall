@@ -42,6 +42,17 @@ export interface CustomDemandFile {
   sort: number;
 }
 
+// 预约摘要（用于需求单详情中展示当前有效预约）
+export interface AppointmentSummary {
+  id: number;
+  appointmentNo: string;
+  status: MeasureAppointmentStatus;
+  scheduledDate: string;
+  timeSlot: string;
+  measureStaffName?: string | null;
+  measureResult?: string | null;
+}
+
 // 需求单响应
 export interface CustomDemand {
   id: number;
@@ -75,6 +86,7 @@ export interface CustomDemand {
   updatedAt: string;
   product?: CustomDemandProduct;
   files?: CustomDemandFile[];
+  currentAppointment?: AppointmentSummary | null;
 }
 
 // 需求单列表查询参数
@@ -95,4 +107,93 @@ export interface UpdateDemandStatusRequest {
 // 添加跟进记录请求
 export interface AddFollowRecordRequest {
   content: string;
+}
+
+// ============ 量尺预约相关类型 ============
+
+// 量尺预约状态枚举
+export const MEASURE_APPOINTMENT_STATUS_VALUES = [
+  "pending",
+  "confirmed",
+  "visited",
+  "completed",
+  "cancelled",
+] as const;
+
+export type MeasureAppointmentStatus = (typeof MEASURE_APPOINTMENT_STATUS_VALUES)[number];
+
+// 量尺预约响应
+export interface MeasureAppointment {
+  id: number;
+  appointmentNo: string;
+  demandId?: number;
+  userId: number;
+  orderId?: number;
+  status: MeasureAppointmentStatus;
+  contactName: string;
+  contactPhone: string;
+  province?: string;
+  city?: string;
+  district?: string;
+  communityName?: string;
+  detailAddress?: string;
+  scheduledDate: string;
+  timeSlot: string;
+  customerRemark?: string;
+  measureStaffName?: string;
+  measureResult?: string;
+  merchantRemark?: string;
+  confirmedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 量尺预约列表查询参数
+export interface MeasureAppointmentListParams {
+  status?: MeasureAppointmentStatus | "";
+  demandId?: number;
+  keyword?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+// 创建量尺预约请求
+export interface MeasureAppointmentCreateRequest {
+  demandId: number;
+  contactName: string;
+  contactPhone: string;
+  province?: string;
+  city?: string;
+  district?: string;
+  communityName?: string;
+  detailAddress?: string;
+  scheduledDate: string;
+  timeSlot: string;
+  customerRemark?: string;
+}
+
+// 更新量尺预约请求
+export interface MeasureAppointmentUpdateRequest {
+  contactName?: string;
+  contactPhone?: string;
+  province?: string;
+  city?: string;
+  district?: string;
+  communityName?: string;
+  detailAddress?: string;
+  scheduledDate?: string;
+  timeSlot?: string;
+  customerRemark?: string;
+  measureStaffName?: string;
+  merchantRemark?: string;
+}
+
+// 更新量尺预约状态请求
+export interface MeasureAppointmentStatusUpdateRequest {
+  status: MeasureAppointmentStatus;
+  measureStaffName?: string;
+  measureResult?: string;
+  merchantRemark?: string;
 }

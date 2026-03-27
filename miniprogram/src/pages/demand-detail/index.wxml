@@ -81,9 +81,24 @@
       <view class="follow-content">{{demand.latestFollowRecord}}</view>
     </view>
 
+    <!-- 预约信息（当有当前有效预约时展示） -->
+    <view class="panel" wx:if="{{demand.currentAppointment}}">
+      <view class="head-row">
+        <view class="panel-title">量尺预约</view>
+        <view class="status-tag" style="background: {{appointmentStatusColorMap[demand.currentAppointment.status] || '#999'}}">
+          {{demand.currentAppointment.statusText}}
+        </view>
+      </view>
+      <view class="info-line">预约单号：{{demand.currentAppointment.appointmentNo}}</view>
+      <view class="info-line">预约日期：{{demand.currentAppointment.scheduledDateText}} {{demand.currentAppointment.timeSlotText}}</view>
+      <view class="info-line" wx:if="{{demand.currentAppointment.measureStaffName}}">量尺人员：{{demand.currentAppointment.measureStaffName}}</view>
+      <view class="info-line" wx:if="{{demand.currentAppointment.measureResult}}">量尺结果：{{demand.currentAppointment.measureResult}}</view>
+    </view>
+
     <!-- 服务支持 -->
     <view class="panel">
       <view class="panel-title">服务支持</view>
+      <button class="action-button primary-button" bindtap="goAppointment">{{appointmentButtonText}}</button>
       <button class="ghost-button" bindtap="contactMerchant">联系商家</button>
     </view>
   </block>

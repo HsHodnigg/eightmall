@@ -71,6 +71,8 @@ public class CustomDemandResponse {
 
     private List<CustomDemandFileResponse> files;
 
+    private AppointmentSummary currentAppointment;
+
     public Long getId() {
         return id;
     }
@@ -317,5 +319,13 @@ public class CustomDemandResponse {
 
     public void setFiles(List<CustomDemandFileResponse> files) {
         this.files = files;
+    }
+
+    public AppointmentSummary getCurrentAppointment() {
+        return currentAppointment;
+    }
+
+    public void setCurrentAppointment(AppointmentSummary currentAppointment) {
+        this.currentAppointment = currentAppointment;
     }
 }

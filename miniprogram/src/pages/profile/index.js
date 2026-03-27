@@ -42,6 +42,15 @@ Page({
             url: "/pages/my-demands/index",
         });
     },
+    goMyAppointments() {
+        if (!(0, auth_1.isLoggedIn)()) {
+            this.goLogin();
+            return;
+        }
+        wx.navigateTo({
+            url: "/pages/appointment-list/index",
+        });
+    },
     goOrders() {
         if (!(0, auth_1.isLoggedIn)()) {
             this.goLogin();

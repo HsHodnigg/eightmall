@@ -59,6 +59,16 @@ Page({
     });
   },
 
+  goMyAppointments() {
+    if (!isLoggedIn()) {
+      this.goLogin();
+      return;
+    }
+    wx.navigateTo({
+      url: "/pages/appointment-list/index",
+    });
+  },
+
   goOrders() {
     if (!isLoggedIn()) {
       this.goLogin();

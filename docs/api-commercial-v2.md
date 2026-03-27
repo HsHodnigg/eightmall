@@ -137,7 +137,8 @@ V2 建议按以下策略升级：
 
 说明：
 
-- `allowedActions` 用于前端决定展示“立即购买”“获取报价”“预约量尺”等按钮
+- `allowedActions` 用于前端决定展示"立即购买""获取报价""提交需求"等按钮
+- **注意**：商品详情页不再有独立的"预约量尺"入口，预约量尺流程已合并到需求单提交流程中；用户提交需求单时填写意向日期即可自动创建预约
 
 ## 4.4 需求单
 
@@ -148,6 +149,9 @@ V2 建议按以下策略升级：
 说明：
 
 - 提交定制需求单
+- **自动创建预约**：若请求体包含 `preferredMeasureDate` 和 `measureTimeSlot`，则自动创建关联的量尺预约（status=pending），但需求单状态仍保持 `new`
+- 自动创建预约时，`preferredMeasureDate` 拷贝到预约的 `scheduledDate`，`measureTimeSlot` 拷贝到预约的 `timeSlot`
+- 需求单后续仍按商家跟进主流程推进：商家联系后进入 `contacted`，预约确认后才推进到 `measuring_scheduled`
 
 请求体建议：
 
@@ -202,6 +206,29 @@ V2 建议按以下策略升级：
 说明：
 
 - 获取需求单详情
+- 响应中增加 `currentAppointment` 字段（类型为对象或 null），用于展示当前有效预约的摘要信息
+- 需求单详情展示的主进度仍以 `custom_demands.status` 为准；`currentAppointment` 只用于展示量尺预约子流程信息
+
+`currentAppointment` 字段结构：
+
+```json
+{
+  "currentAppointment": {
+    "id": 5001,
+    "appointmentNo": "MA202604010001",
+    "status": "pending",
+    "scheduledDate": "2026-04-05",
+    "timeSlot": "morning",
+    "measureStaffName": null,
+    "measureResult": null
+  }
+}
+```
+
+说明：
+
+- 若无当前有效预约则返回 `null`
+- 有效预约指状态为 `pending`、`confirmed`、`visited` 的预约
 
 ## 4.5 量尺预约
 
@@ -240,6 +267,25 @@ V2 建议按以下策略升级：
 说明：
 
 - 获取预约详情
+
+### `PATCH /api/app/measure-appointments/{id}`
+
+说明：
+
+- 用户端修改预约信息
+- 仅允许修改自己的预约
+- 仅允许修改状态为 `pending` 或 `confirmed` 的预约
+- 可修改字段：`scheduledDate`、`timeSlot`、`customerRemark`
+
+请求体建议：
+
+```json
+{
+  "scheduledDate": "2026-04-06",
+  "timeSlot": "afternoon",
+  "customerRemark": "改到周六下午"
+}
+```
 
 ## 4.6 报价单
 
@@ -516,12 +562,17 @@ V2 建议按以下策略升级：
 说明：
 
 - 获取需求单详情
+- 响应中增加 `currentAppointment` 字段，结构与用户端一致
 
 ### `PATCH /api/admin/custom-demands/{id}/status`
 
 说明：
 
 - 更新需求单状态
+- 若目标状态为 `measuring_scheduled`，系统必须同时校验当前预约：
+  - 当前预约为 `pending` 时，自动一并推进到 `confirmed`
+  - 当前预约已为 `confirmed` 时，允许直接推进需求单
+  - 若无当前有效预约，则拒绝本次状态更新
 
 请求体建议：
 
@@ -561,6 +612,9 @@ V2 建议按以下策略升级：
 说明：
 
 - 修改预约状态，如确认、上门、完成、取消
+- 当预约状态从 `pending -> confirmed` 时，需求单自动从 `new/contacted` 推进到 `measuring_scheduled`
+- 当预约状态变为 `completed` 时，需求单自动推进到 `measuring_done`
+- 当已 `confirmed` 的预约被取消，且当前需求单下没有新的有效预约时，需求单自动回退到 `contacted`
 
 ## 5.6 报价单管理
 

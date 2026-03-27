@@ -16,11 +16,16 @@ import {
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { FileTextOutlined } from "@ant-design/icons";
 import {
+  CUSTOM_DEMAND_ALLOWED_TRANSITIONS,
   CUSTOM_DEMAND_STATUS_FILTER_OPTIONS,
   CUSTOM_DEMAND_STATUS_META,
 } from "@/constants/customDemandStatus";
+import {
+  MEASURE_APPOINTMENT_STATUS_META,
+  TIME_SLOT_META,
+} from "@/constants/measureAppointmentStatus";
 import { addFollowRecord, getDemandDetail, getDemandList, updateDemandStatus } from "@/services/demand";
-import type { CustomDemand, CustomDemandStatus } from "@/types/api";
+import type { CustomDemand, CustomDemandStatus, MeasureAppointmentStatus } from "@/types/api";
 
 function formatStatus(status: CustomDemandStatus) {
   return CUSTOM_DEMAND_STATUS_META[status] ?? { color: "default", text: status };
@@ -45,13 +50,24 @@ function formatBudget(min?: number | null, max?: number | null) {
 }
 
 function formatTimeSlot(slot?: string | null) {
-  if (!slot) return "-";
-  const map: Record<string, string> = {
-    morning: "上午",
-    afternoon: "下午",
-    evening: "晚间",
-  };
-  return map[slot] ?? slot;
+  if (!slot) return null;
+  return TIME_SLOT_META[slot]?.label ?? slot;
+}
+
+function formatAppointmentStatus(status: MeasureAppointmentStatus) {
+  return MEASURE_APPOINTMENT_STATUS_META[status] ?? { label: status, color: "default" };
+}
+
+function canMoveToMeasuringScheduled(demand: CustomDemand) {
+  return demand.currentAppointment?.status === "pending" || demand.currentAppointment?.status === "confirmed";
+}
+
+function getStatusUpdateOptions(demand: CustomDemand) {
+  return CUSTOM_DEMAND_ALLOWED_TRANSITIONS[demand.status].map((status) => ({
+    label: CUSTOM_DEMAND_STATUS_META[status].text,
+    value: status,
+    disabled: status === "measuring_scheduled" && !canMoveToMeasuringScheduled(demand),
+  }));
 }
 
 function DemandsPage() {
@@ -321,20 +337,78 @@ function DemandsPage() {
                   {currentDemand.installRequired ? "是" : "否"}
                 </Descriptions.Item>
               )}
-              {currentDemand.preferredMeasureDate && (
-                <Descriptions.Item label="期望量尺日期">{currentDemand.preferredMeasureDate}</Descriptions.Item>
-              )}
-              {currentDemand.measureTimeSlot && (
-                <Descriptions.Item label="期望量尺时段">
-                  {formatTimeSlot(currentDemand.measureTimeSlot)}
-                </Descriptions.Item>
-              )}
               {currentDemand.remark && (
                 <Descriptions.Item label="备注" span={2}>
                   {currentDemand.remark}
                 </Descriptions.Item>
               )}
             </Descriptions>
+
+            {/* 客户意向时间 */}
+            <Card size="small" title="客户意向时间">
+              <Descriptions column={2} size="small">
+                <Descriptions.Item label="意向日期">
+                  {currentDemand.preferredMeasureDate ?? "未填写"}
+                </Descriptions.Item>
+                <Descriptions.Item label="意向时段">
+                  {formatTimeSlot(currentDemand.measureTimeSlot) ?? "未填写"}
+                </Descriptions.Item>
+              </Descriptions>
+              <Typography.Text type="secondary" style={{ fontSize: 12, marginTop: 8, display: "block" }}>
+                说明：意向时间仅为客户提交需求单时的初始意向，实际预约时间请查看下方“当前预约”区域
+              </Typography.Text>
+            </Card>
+
+            {/* 当前预约 */}
+            <Card 
+              size="small" 
+              title="当前预约"
+              extra={
+                currentDemand.currentAppointment ? (
+                  <Button 
+                    type="link" 
+                    size="small" 
+                    onClick={() => window.open(`/appointments?id=${currentDemand.currentAppointment?.id}`, '_blank')}
+                  >
+                    查看预约详情
+                  </Button>
+                ) : null
+              }
+            >
+              {currentDemand.currentAppointment ? (
+                <Space direction="vertical" size={12} style={{ width: "100%" }}>
+                  <Descriptions column={2} size="small">
+                    <Descriptions.Item label="预约单号">
+                      <Typography.Text strong>{currentDemand.currentAppointment.appointmentNo}</Typography.Text>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="预约状态">
+                      <Tag color={formatAppointmentStatus(currentDemand.currentAppointment.status).color}>
+                        {formatAppointmentStatus(currentDemand.currentAppointment.status).label}
+                      </Tag>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="预约日期">
+                      {currentDemand.currentAppointment.scheduledDate}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="预约时段">
+                      {formatTimeSlot(currentDemand.currentAppointment.timeSlot) ?? "-"}
+                    </Descriptions.Item>
+                  </Descriptions>
+                  {/* 仅 completed 状态时展示量尺人员和量尺结果 */}
+                  {currentDemand.currentAppointment.status === "completed" && (
+                    <Descriptions column={1} size="small">
+                      <Descriptions.Item label="量尺人员">
+                        {currentDemand.currentAppointment.measureStaffName ?? "-"}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="量尺结果">
+                        {currentDemand.currentAppointment.measureResult ?? "-"}
+                      </Descriptions.Item>
+                    </Descriptions>
+                  )}
+                </Space>
+              ) : (
+                <Typography.Text type="secondary">暂无预约</Typography.Text>
+              )}
+            </Card>
 
             {/* 关联商品 */}
             {currentDemand.product && (
@@ -394,9 +468,7 @@ function DemandsPage() {
                       value={newStatus}
                       style={{ width: 160 }}
                       placeholder="选择目标状态"
-                      options={CUSTOM_DEMAND_STATUS_FILTER_OPTIONS.filter(
-                        (option) => option.value !== "" && option.value !== currentDemand.status,
-                      )}
+                      options={getStatusUpdateOptions(currentDemand)}
                       onChange={(value) => {
                         setNewStatus(value as CustomDemandStatus);
                         setClosedReason("");
@@ -411,6 +483,11 @@ function DemandsPage() {
                       确认更新
                     </Button>
                   </Space>
+                  {!canMoveToMeasuringScheduled(currentDemand) && currentDemand.status === "contacted" && (
+                    <Typography.Text type="secondary">
+                      需要先存在待确认或已确认预约，才能更新为“已安排量尺”。
+                    </Typography.Text>
+                  )}
                   {newStatus === "closed" && (
                     <div style={{ marginTop: 8 }}>
                       <Typography.Text type="danger">* </Typography.Text>

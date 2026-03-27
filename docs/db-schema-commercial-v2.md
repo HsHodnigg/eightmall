@@ -183,8 +183,8 @@
 | district | varchar(50) | 区 |
 | communityName | varchar(100) nullable | 小区/项目 |
 | detailAddress | varchar(255) nullable | 详细地址 |
-| preferredMeasureDate | date nullable | 期望量尺日期 |
-| measureTimeSlot | varchar(30) nullable | 期望时间段 |
+| preferredMeasureDate | date nullable | 客户提交需求单时填写的期望上门日期，仅表示初始意向 |
+| measureTimeSlot | varchar(30) nullable | 客户提交需求单时填写的期望时间段，仅表示初始意向 |
 | sizeText | text nullable | 尺寸描述 |
 | stylePreference | varchar(100) nullable | 风格偏好 |
 | materialPreference | varchar(100) nullable | 材质偏好 |
@@ -250,8 +250,8 @@
 | district | varchar(50) | 区 |
 | communityName | varchar(100) nullable | 小区/项目 |
 | detailAddress | varchar(255) | 详细地址 |
-| scheduledDate | date | 预约日期 |
-| timeSlot | varchar(30) | 时间段 |
+| scheduledDate | date | 正式预约日期，自动创建时从 preferredMeasureDate 拷贝 |
+| timeSlot | varchar(30) | 正式预约时间段，自动创建时从 measureTimeSlot 拷贝 |
 | customerRemark | varchar(500) nullable | 客户备注 |
 | measureStaffName | varchar(50) nullable | 量尺人员 |
 | measureResult | text nullable | 量尺结果 |
@@ -267,6 +267,14 @@
 - `uk_measure_appointments_appointmentNo`
 - `idx_measure_appointments_demand_status (demandId, status)`
 - `idx_measure_appointments_user_created (userId, createdAt)`
+
+关系约束建议：
+
+- 当需求单提交时填写 `preferredMeasureDate` 和 `measureTimeSlot`，系统自动创建一条 `pending` 预约，但需求单状态仍保持 `new`
+- 当预约从 `pending` 进入 `confirmed` 时，需求单状态自动推进到 `measuring_scheduled`
+- 当预约进入 `completed` 时，需求单状态自动推进到 `measuring_done`
+- 当一个已 `confirmed` 的预约被取消，且该需求单下不存在新的有效预约（`pending` / `confirmed` / `visited`）时，需求单状态自动回退到 `contacted`
+- 同一 `demandId` 下，状态为 `pending` / `confirmed` / `visited` 的预约最多只能存在一条
 
 ## 4.4 `quotations`
 
@@ -464,9 +472,9 @@
 
 ### 5.1 需求单状态
 
-- `new`
+- `new`：待跟进，客户已提交需求，商家尚未完成首次跟进
 - `contacted`
-- `measuring_scheduled`
+- `measuring_scheduled`：已安排量尺，仅在商家正式确认量尺安排后进入
 - `measuring_done`
 - `quoted`
 - `converted`
@@ -482,10 +490,10 @@
 
 ### 5.3 量尺预约状态
 
-- `pending`
-- `confirmed`
+- `pending`：已创建预约，待商家确认
+- `confirmed`：商家已确认量尺安排，并联动推进需求单到 `measuring_scheduled`
 - `visited`
-- `completed`
+- `completed`：量尺结果已回填，并联动推进需求单到 `measuring_done`
 - `cancelled`
 
 ### 5.4 定制订单履约状态

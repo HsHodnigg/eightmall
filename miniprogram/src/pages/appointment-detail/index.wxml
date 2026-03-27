@@ -1,0 +1,94 @@
+<view class="page">
+  <view class="state-card" wx:if="{{loading}}">预约单加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+
+  <block wx:if="{{appointment}}">
+    <!-- 状态进度 -->
+    <view class="panel">
+      <view class="head-row">
+        <view class="panel-title">预约进度</view>
+        <view class="status-tag" style="background: {{statusColorMap[appointment.status] || '#999'}}">
+          {{appointment.statusText}}
+        </view>
+      </view>
+      <view class="status-desc">{{appointment.statusDescription}}</view>
+      <view class="status-steps">
+        <view
+          class="step-item {{item.done ? 'step-done' : ''}} {{item.active ? 'step-active' : ''}}"
+          wx:for="{{statusSteps}}"
+          wx:key="status"
+        >
+          <view class="step-dot"></view>
+          <view class="step-label">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 预约信息 -->
+    <view class="panel">
+      <view class="panel-title">预约信息</view>
+      <view class="info-line">预约单号：{{appointment.appointmentNo}}</view>
+      <view class="info-line link-line" bindtap="goDemandDetail" wx:if="{{appointment.demandId}}">
+        关联需求单：点击查看
+      </view>
+      <view class="info-line">预约日期：{{appointment.scheduledDateText}}</view>
+      <view class="info-line">时间段：{{appointment.timeSlotFullText}}</view>
+    </view>
+
+    <!-- 联系信息 -->
+    <view class="panel">
+      <view class="panel-title">联系信息</view>
+      <view class="info-line strong-line">{{appointment.contactName}}</view>
+      <view class="info-line phone-line" bindtap="makePhoneCall">
+        <text>{{appointment.contactPhone}}</text>
+        <text class="phone-action">点击拨打</text>
+      </view>
+    </view>
+
+    <!-- 地址信息 -->
+    <view class="panel" wx:if="{{appointment.fullAddress}}">
+      <view class="panel-title">地址信息</view>
+      <view class="info-line">{{appointment.fullAddress}}</view>
+    </view>
+
+    <!-- 客户备注 -->
+    <view class="panel" wx:if="{{appointment.customerRemark}}">
+      <view class="panel-title">客户备注</view>
+      <view class="remark-content">{{appointment.customerRemark}}</view>
+    </view>
+
+    <!-- 量尺结果（仅已完成状态显示） -->
+    <view class="panel result-panel" wx:if="{{appointment.status === 'completed'}}">
+      <view class="panel-title">量尺结果</view>
+      <view class="info-line" wx:if="{{appointment.measureStaffName}}">
+        量尺人员：{{appointment.measureStaffName}}
+      </view>
+      <view class="result-section" wx:if="{{appointment.measureResult}}">
+        <view class="result-label">量尺结果：</view>
+        <view class="result-content">{{appointment.measureResult}}</view>
+      </view>
+      <view class="result-section" wx:if="{{appointment.merchantRemark}}">
+        <view class="result-label">商家备注：</view>
+        <view class="result-content">{{appointment.merchantRemark}}</view>
+      </view>
+      <view class="info-line hint-line" wx:if="{{!appointment.measureResult && !appointment.merchantRemark}}">
+        暂无量尺结果记录
+      </view>
+    </view>
+
+    <!-- 时间信息 -->
+    <view class="panel">
+      <view class="panel-title">时间信息</view>
+      <view class="info-line">创建时间：{{appointment.createdAtText}}</view>
+      <view class="info-line" wx:if="{{appointment.confirmedAtText}}">
+        确认时间：{{appointment.confirmedAtText}}
+      </view>
+      <view class="info-line" wx:if="{{appointment.completedAtText}}">
+        完成时间：{{appointment.completedAtText}}
+      </view>
+      <view class="info-line" wx:if="{{appointment.cancelledAtText}}">
+        取消时间：{{appointment.cancelledAtText}}
+      </view>
+    </view>
+  </block>
+</view>

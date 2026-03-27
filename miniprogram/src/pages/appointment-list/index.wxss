@@ -1,0 +1,132 @@
+.page {
+  min-height: 100vh;
+  padding: 24rpx;
+  padding-top: 0;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at top left, rgba(31, 157, 85, 0.14), transparent 26%),
+    #f4f7f2;
+}
+
+/* Tab栏 */
+.tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  padding: 16rpx 0;
+  margin: 0 -24rpx;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+  background: #f4f7f2;
+  white-space: nowrap;
+}
+
+.tab-item {
+  display: inline-block;
+  padding: 12rpx 24rpx;
+  margin-right: 16rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  color: #5f6c7b;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.tab-item.tab-active {
+  color: #ffffff;
+  background: #1f9d55;
+  font-weight: 500;
+}
+
+.state-card,
+.appointment-card {
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 48rpx rgba(16, 24, 40, 0.08);
+}
+
+.state-card {
+  margin-top: 24rpx;
+  padding: 48rpx 28rpx;
+  text-align: center;
+}
+
+.empty-text {
+  color: #1f2933;
+  font-size: 32rpx;
+  font-weight: 500;
+}
+
+.empty-hint {
+  margin-top: 16rpx;
+  color: #5f6c7b;
+  font-size: 26rpx;
+}
+
+.appointment-list {
+  display: grid;
+  gap: 20rpx;
+  padding-top: 24rpx;
+}
+
+.appointment-card {
+  padding: 24rpx;
+}
+
+.appointment-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.appointment-no {
+  color: #1f2933;
+  font-weight: 600;
+  font-size: 28rpx;
+}
+
+.status-tag {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.appointment-info {
+  margin-top: 20rpx;
+}
+
+.info-row {
+  margin-top: 8rpx;
+  line-height: 1.6;
+}
+
+.info-row:first-child {
+  margin-top: 0;
+}
+
+.info-label {
+  color: #5f6c7b;
+}
+
+.info-value {
+  color: #1f2933;
+}
+
+.address-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.load-more {
+  padding: 24rpx;
+  text-align: center;
+  color: #5f6c7b;
+  font-size: 26rpx;
+}

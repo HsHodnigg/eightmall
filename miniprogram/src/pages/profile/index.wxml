@@ -23,6 +23,12 @@
       <view class="menu-arrow">›</view>
     </view>
 
+    <view class="menu-item" bindtap="goMyAppointments">
+      <view class="menu-icon icon-appointment">📐</view>
+      <view class="menu-text">我的预约</view>
+      <view class="menu-arrow">›</view>
+    </view>
+
     <view class="menu-item" bindtap="goOrders">
       <view class="menu-icon icon-order">📦</view>
       <view class="menu-text">我的订单</view>

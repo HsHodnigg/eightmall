@@ -4,8 +4,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.eightmall.common.constants.ApiCode;
 import com.eightmall.common.constants.CustomDemandStatus;
+import com.eightmall.common.constants.MeasureAppointmentStatus;
 import com.eightmall.common.exception.BusinessException;
 import com.eightmall.common.model.PageResponse;
+import com.eightmall.modules.appointment.dto.MeasureAppointmentStatusUpdateRequest;
+import com.eightmall.modules.customdemand.dto.AppointmentSummary;
 import com.eightmall.modules.customdemand.dto.CustomDemandCreateRequest;
 import com.eightmall.modules.customdemand.dto.CustomDemandFileRequest;
 import com.eightmall.modules.customdemand.dto.CustomDemandFileResponse;
@@ -17,6 +20,8 @@ import com.eightmall.modules.customdemand.entity.CustomDemandEntity;
 import com.eightmall.modules.customdemand.entity.CustomDemandFileEntity;
 import com.eightmall.modules.customdemand.mapper.CustomDemandFileMapper;
 import com.eightmall.modules.customdemand.mapper.CustomDemandMapper;
+import com.eightmall.modules.appointment.entity.MeasureAppointmentEntity;
+import com.eightmall.modules.appointment.service.MeasureAppointmentService;
 import com.eightmall.modules.product.entity.ProductEntity;
 import com.eightmall.modules.product.mapper.ProductMapper;
 import org.slf4j.Logger;
@@ -41,15 +46,18 @@ public class CustomDemandService {
     private final CustomDemandMapper customDemandMapper;
     private final CustomDemandFileMapper customDemandFileMapper;
     private final ProductMapper productMapper;
+    private final MeasureAppointmentService measureAppointmentService;
 
     public CustomDemandService(
             CustomDemandMapper customDemandMapper,
             CustomDemandFileMapper customDemandFileMapper,
-            ProductMapper productMapper
+            ProductMapper productMapper,
+            MeasureAppointmentService measureAppointmentService
     ) {
         this.customDemandMapper = customDemandMapper;
         this.customDemandFileMapper = customDemandFileMapper;
         this.productMapper = productMapper;
+        this.measureAppointmentService = measureAppointmentService;
     }
 
     /**
@@ -114,6 +122,26 @@ public class CustomDemandService {
         // 保存附件
         if (request.getFiles() != null && !request.getFiles().isEmpty()) {
             saveFiles(entity.getId(), request.getFiles(), now);
+        }
+
+        // 自动创建预约：若 preferredMeasureDate 和 measureTimeSlot 均非空
+        // 预约创建后需求单仍保持 new 状态，由商家在后台按正常流程推进
+        if (request.getPreferredMeasureDate() != null && request.getMeasureTimeSlot() != null 
+                && !request.getMeasureTimeSlot().isBlank()) {
+            measureAppointmentService.createAutoAppointment(
+                    entity.getId(),
+                    userId,
+                    request.getPreferredMeasureDate(),
+                    request.getMeasureTimeSlot(),
+                    request.getContactName(),
+                    request.getContactPhone(),
+                    request.getProvince(),
+                    request.getCity(),
+                    request.getDistrict(),
+                    request.getCommunityName(),
+                    request.getDetailAddress()
+            );
+            log.info("custom demand auto appointment created, demandId={}", entity.getId());
         }
 
         log.info("custom demand created, userId={}, demandId={}, demandNo={}", 
@@ -217,6 +245,10 @@ public class CustomDemandService {
             }
         }
 
+        if (CustomDemandStatus.MEASURING_SCHEDULED.equals(targetStatus)) {
+            alignAppointmentBeforeDemandScheduling(entity);
+        }
+
         entity.setStatus(targetStatus);
         entity.setUpdatedAt(LocalDateTime.now());
 
@@ -251,6 +283,25 @@ public class CustomDemandService {
         log.info("custom demand follow record added, demandId={}, demandNo={}", 
                 entity.getId(), entity.getDemandNo());
         return toResponse(entity, true);
+    }
+
+    private void alignAppointmentBeforeDemandScheduling(CustomDemandEntity demand) {
+        MeasureAppointmentEntity appointment = measureAppointmentService.findActiveAppointmentByDemandId(demand.getId());
+        if (appointment == null) {
+            throw new BusinessException(ApiCode.BAD_REQUEST, "当前需求单缺少可确认的预约，无法安排量尺");
+        }
+
+        String appointmentStatus = appointment.getStatus();
+        if (MeasureAppointmentStatus.PENDING.equals(appointmentStatus)) {
+            MeasureAppointmentStatusUpdateRequest request = new MeasureAppointmentStatusUpdateRequest();
+            request.setStatus(MeasureAppointmentStatus.CONFIRMED);
+            measureAppointmentService.updateStatus(appointment.getId(), request);
+            return;
+        }
+
+        if (!MeasureAppointmentStatus.CONFIRMED.equals(appointmentStatus)) {
+            throw new BusinessException(ApiCode.BAD_REQUEST, "当前预约状态不支持直接安排量尺");
+        }
     }
 
     private CustomDemandEntity getExistingDemandForUser(Long userId, Long demandId) {
@@ -336,6 +387,12 @@ public class CustomDemandService {
         if (loadDetail) {
             List<CustomDemandFileEntity> files = loadFiles(entity.getId());
             response.setFiles(files.stream().map(this::toFileResponse).toList());
+
+            // 加载当前有效预约
+            MeasureAppointmentEntity appointment = measureAppointmentService.findCurrentAppointmentByDemandId(entity.getId());
+            if (appointment != null) {
+                response.setCurrentAppointment(toAppointmentSummary(appointment));
+            }
         } else {
             response.setFiles(new ArrayList<>());
         }
@@ -361,6 +418,18 @@ public class CustomDemandService {
         response.setFileType(file.getFileType());
         response.setSort(file.getSort());
         return response;
+    }
+
+    private AppointmentSummary toAppointmentSummary(MeasureAppointmentEntity entity) {
+        AppointmentSummary summary = new AppointmentSummary();
+        summary.setId(entity.getId());
+        summary.setAppointmentNo(entity.getAppointmentNo());
+        summary.setStatus(entity.getStatus());
+        summary.setScheduledDate(entity.getScheduledDate());
+        summary.setTimeSlot(entity.getTimeSlot());
+        summary.setMeasureStaffName(entity.getMeasureStaffName());
+        summary.setMeasureResult(entity.getMeasureResult());
+        return summary;
     }
 
     /**

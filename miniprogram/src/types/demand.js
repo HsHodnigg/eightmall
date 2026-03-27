@@ -17,7 +17,7 @@ exports.CUSTOM_DEMAND_STATUS_FLOW = [...exports.CUSTOM_DEMAND_STATUS_VALUES];
 exports.DEMAND_STATUS_MAP = {
     new: "待跟进",
     contacted: "已联系",
-    measuring_scheduled: "量尺安排中",
+    measuring_scheduled: "已安排量尺",
     measuring_done: "量尺完成",
     quoted: "已报价",
     converted: "已转化",

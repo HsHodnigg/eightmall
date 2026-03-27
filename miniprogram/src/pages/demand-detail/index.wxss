@@ -153,3 +153,13 @@
   margin-top: 16rpx;
   border-radius: 999rpx;
 }
+
+.action-button {
+  margin-top: 16rpx;
+  border-radius: 999rpx;
+}
+
+.primary-button {
+  background: #1f9d55;
+  color: #ffffff;
+}

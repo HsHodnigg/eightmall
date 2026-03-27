@@ -167,9 +167,52 @@
 
 ## 6.6 验收点
 
-- [ ] 商家可以基于需求单创建或调整预约。
-- [ ] 客户可以查看预约状态和预约时间。
-- [ ] 量尺完成后可记录结果并回写到业务链路中。
+### 6.6.1 自动创建预约
+
+- [ ] 提交需求单时填了意向日期（preferredMeasureDate）+ 时段（measureTimeSlot）→ 自动创建 pending 预约
+- [ ] 自动创建预约时，scheduledDate 从 preferredMeasureDate 拷贝，timeSlot 从 measureTimeSlot 拷贝
+- [ ] 自动创建预约时，需求单状态保持 new
+- [ ] 未填意向日期 → 不自动创建预约，需求单状态保持 new
+
+### 6.6.2 预约与需求单联动
+
+- [ ] 后台把预约从 pending 更新为 confirmed → 需求单自动从 new/contacted 推进到 measuring_scheduled
+- [ ] 后台把预约更新为 completed → 需求单自动推进到 measuring_done
+- [ ] 后台取消一个 confirmed 预约且无新的有效预约 → 需求单自动回退到 contacted
+- [ ] 后台从需求单详情直接把状态改为 measuring_scheduled 时：
+  - [ ] 若当前预约为 pending，系统自动将预约一并推进到 confirmed
+  - [ ] 若当前预约已为 confirmed，允许直接同步需求单状态
+  - [ ] 若没有当前有效预约，则拒绝本次状态更新
+
+### 6.6.3 需求单详情展示预约摘要
+
+- [ ] 需求单详情接口返回 currentAppointment 摘要（id, appointmentNo, status, scheduledDate, timeSlot, measureStaffName, measureResult）
+- [ ] 若无当前有效预约则 currentAppointment 返回 null
+- [ ] 前端需求单详情页能正确展示预约摘要信息
+
+### 6.6.4 唯一性约束
+
+- [ ] 同一需求单不能重复创建当前有效预约（有效 = pending/confirmed/visited）
+- [ ] 已有有效预约时，再提交需求单不会重复创建预约
+
+### 6.6.5 用户端修改预约
+
+- [ ] 用户可修改自己的 pending/confirmed 状态的预约
+- [ ] 可修改字段：scheduledDate、timeSlot、customerRemark
+- [ ] 不允许修改他人的预约
+- [ ] 不允许修改 visited/completed/cancelled 状态的预约
+
+### 6.6.6 入口调整
+
+- [ ] 商品详情页占位“预约量尺”入口已移除，改为“提交需求”
+- [ ] allowedActions 中的 book_measure 应移除或修改为 submit_demand
+
+### 6.6.7 基础预约流程
+
+- [ ] 商家可以基于需求单创建或调整预约
+- [ ] 客户可以查看预约状态和预约时间
+- [ ] 量尺完成后可记录结果并回写到业务链路中
+- [ ] 小程序需求进度中的 measuring_scheduled 文案显示为“已安排量尺”，而不是“量尺安排中”
 
 ## 7. T22 报价单
 

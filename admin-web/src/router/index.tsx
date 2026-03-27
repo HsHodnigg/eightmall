@@ -6,6 +6,7 @@ import CategoriesPage from "@/pages/categories";
 import ProductsPage from "@/pages/products";
 import OrdersPage from "@/pages/orders";
 import DemandsPage from "@/pages/demands";
+import AppointmentsPage from "@/pages/appointments";
 import SettingsPage from "@/pages/settings";
 import { AuthGuard } from "@/router/guard";
 
@@ -41,6 +42,10 @@ export const router = createBrowserRouter([
       {
         path: "demands",
         element: <DemandsPage />,
+      },
+      {
+        path: "appointments",
+        element: <AppointmentsPage />,
       },
       {
         path: "settings",

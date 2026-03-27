@@ -18,6 +18,7 @@ function resolveAssetUrl(url) {
 }
 function request(options) {
     return new Promise((resolve, reject) => {
+        var _a;
         const token = (0, auth_1.getStoredToken)();
         const headers = {
             ...options.header,
@@ -28,8 +29,15 @@ function request(options) {
         if (!headers["Content-Type"] && options.method && options.method.toUpperCase() !== "GET") {
             headers["Content-Type"] = "application/json";
         }
+        // 处理 PATCH 方法：小程序不直接支持，使用 POST + X-HTTP-Method-Override
+        let actualMethod = options.method;
+        if (((_a = options.method) === null || _a === void 0 ? void 0 : _a.toUpperCase()) === "PATCH") {
+            actualMethod = "POST";
+            headers["X-HTTP-Method-Override"] = "PATCH";
+        }
         wx.request({
             ...options,
+            method: actualMethod,
             url: buildUrl(options.url),
             header: headers,
             success: (res) => {

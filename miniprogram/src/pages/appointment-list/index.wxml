@@ -1,0 +1,59 @@
+<view class="page">
+  <!-- 状态Tab栏 -->
+  <scroll-view class="tab-bar" scroll-x enable-flex>
+    <view
+      class="tab-item {{activeStatus === item.key ? 'tab-active' : ''}}"
+      wx:for="{{statusTabs}}"
+      wx:key="key"
+      data-status="{{item.key}}"
+      bindtap="switchTab"
+    >
+      {{item.label}}
+    </view>
+  </scroll-view>
+
+  <!-- 加载状态 -->
+  <view class="state-card" wx:if="{{loading}}">预约列表加载中...</view>
+  <view class="state-card" wx:if="{{!loading && error}}">{{error}}</view>
+  <view class="state-card" wx:if="{{!loading && !error && !appointments.length}}">
+    <view class="empty-text">暂无预约记录</view>
+    <view class="empty-hint">从需求单详情可以发起量尺预约</view>
+  </view>
+
+  <!-- 预约列表 -->
+  <view class="appointment-list" wx:if="{{appointments.length}}">
+    <view
+      class="appointment-card"
+      wx:for="{{appointments}}"
+      wx:for-item="appointment"
+      wx:key="id"
+      data-id="{{appointment.id}}"
+      bindtap="goDetail"
+    >
+      <view class="appointment-head">
+        <view class="appointment-no">{{appointment.appointmentNo}}</view>
+        <view class="status-tag" style="background: {{statusColorMap[appointment.status] || '#999'}}">
+          {{appointment.statusText}}
+        </view>
+      </view>
+      <view class="appointment-info">
+        <view class="info-row">
+          <text class="info-label">预约日期：</text>
+          <text class="info-value">{{appointment.scheduledDateText}} {{appointment.timeSlotText}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">联系人：</text>
+          <text class="info-value">{{appointment.contactName}} {{appointment.contactPhone}}</text>
+        </view>
+        <view class="info-row" wx:if="{{appointment.fullAddress}}">
+          <text class="info-label">地址：</text>
+          <text class="info-value address-text">{{appointment.fullAddress}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{loadingMore}}">加载中...</view>
+  <view class="load-more" wx:if="{{!hasMore && appointments.length > 0}}">没有更多了</view>
+</view>

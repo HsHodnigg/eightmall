@@ -1,0 +1,152 @@
+{
+  "domain": "measure-appointment",
+  "updatedForTask": "T21",
+  "purpose": "EightMall 量尺预约跨文档、后端、后台和小程序的统一状态契约。",
+  "sourcePriority": [
+    "docs/contracts/measure-appointment-status.contract.json",
+    "docs/db-schema-commercial-v2.md",
+    "server/src/main/resources/sql/measure_appointment.sql",
+    "docs/api-commercial-v2.md",
+    "docs/checklist-phase2-commercial-v2.md"
+  ],
+  "statusOrder": [
+    "pending",
+    "confirmed",
+    "visited",
+    "completed",
+    "cancelled"
+  ],
+  "transitions": {
+    "pending": [
+      "confirmed",
+      "cancelled"
+    ],
+    "confirmed": [
+      "visited",
+      "cancelled"
+    ],
+    "visited": [
+      "completed",
+      "cancelled"
+    ],
+    "completed": [
+      "cancelled"
+    ],
+    "cancelled": []
+  },
+  "timeSlots": [
+    "morning",
+    "afternoon",
+    "evening"
+  ],
+  "requiredFields": [
+    "appointmentNo",
+    "demandId",
+    "userId",
+    "contactName",
+    "contactPhone",
+    "scheduledDate",
+    "timeSlot",
+    "status"
+  ],
+  "optionalFields": [
+    "orderId",
+    "province",
+    "city",
+    "district",
+    "communityName",
+    "detailAddress",
+    "customerRemark",
+    "measureStaffName",
+    "measureResult",
+    "merchantRemark",
+    "confirmedAt",
+    "completedAt",
+    "cancelledAt"
+  ],
+  "autoCreation": {
+    "description": "当需求单提交时填写了 preferredMeasureDate + measureTimeSlot，自动创建预约",
+    "trigger": "custom_demand_creation",
+    "conditions": [
+      "preferredMeasureDate IS NOT NULL",
+      "measureTimeSlot IS NOT NULL"
+    ],
+    "initialStatus": "pending",
+    "sideEffect": {
+      "demandStatus": "new"
+    },
+    "note": "自动创建时，需求单的 preferredMeasureDate/measureTimeSlot 拷贝到预约的 scheduledDate/timeSlot"
+  },
+  "demandSync": {
+    "description": "预约状态与需求单主状态的联动规则",
+    "onConfirmed": {
+      "appointmentStatus": "confirmed",
+      "demandStatus": "measuring_scheduled",
+      "allowedSourceDemandStatuses": [
+        "new",
+        "contacted"
+      ]
+    },
+    "onCompleted": {
+      "appointmentStatus": "completed",
+      "demandStatus": "measuring_done",
+      "allowedSourceDemandStatuses": [
+        "new",
+        "contacted",
+        "measuring_scheduled"
+      ]
+    },
+    "onCancelledWithoutActiveAppointment": {
+      "appointmentStatus": "cancelled",
+      "demandStatus": "contacted",
+      "onlyWhenCancelledFrom": [
+        "confirmed"
+      ],
+      "requiresNoOtherActiveAppointment": true
+    },
+    "onDemandStatusUpdateToMeasuringScheduled": {
+      "demandStatus": "measuring_scheduled",
+      "requiresActiveAppointment": true,
+      "pendingAppointmentAction": "auto_confirm",
+      "confirmedAppointmentAction": "keep_confirmed"
+    }
+  },
+  "uniqueConstraint": {
+    "description": "一个需求单同一时刻只允许一个当前有效预约",
+    "scope": "demandId",
+    "activeStatuses": [
+      "pending",
+      "confirmed",
+      "visited"
+    ],
+    "inactiveStatuses": [
+      "completed",
+      "cancelled"
+    ],
+    "rule": "同一 demandId 下，状态为 pending/confirmed/visited 的预约最多只能存在一条；若要新建预约，需先将已有有效预约取消或完成"
+  },
+  "fieldMapping": {
+    "description": "意向字段与正式预约字段的区分",
+    "intentionFields": {
+      "preferredMeasureDate": {
+        "location": "custom_demands",
+        "description": "客户提交需求单时填写的期望量尺日期，仅为意向"
+      },
+      "measureTimeSlot": {
+        "location": "custom_demands",
+        "description": "客户提交需求单时填写的期望时间段，仅为意向"
+      }
+    },
+    "scheduledFields": {
+      "scheduledDate": {
+        "location": "measure_appointments",
+        "description": "正式预约日期，自动创建时从 preferredMeasureDate 拷贝，后续可由商家或客户修改"
+      },
+      "timeSlot": {
+        "location": "measure_appointments",
+        "description": "正式预约时间段，自动创建时从 measureTimeSlot 拷贝，后续可由商家或客户修改"
+      }
+    },
+    "copyOnAutoCreate": true
+  }
+}

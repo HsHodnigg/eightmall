@@ -215,17 +215,6 @@ Page({
     });
   },
 
-  handleBookMeasure(this: ProductDetailPageInstance) {
-    const product = this.ensureProduct();
-    if (!product) {
-      return;
-    }
-    wx.showToast({
-      title: "功能即将上线",
-      icon: "none",
-    });
-  },
-
   goCustomParams() {
     wx.showToast({
       title: "定制参数入口待后续任务接入",

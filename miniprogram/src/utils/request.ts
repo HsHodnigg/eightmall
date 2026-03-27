@@ -1,7 +1,11 @@
 import type { ApiResponse } from "../types/api";
 import { clearSession, getStoredToken, redirectToLogin } from "./auth";
 
-interface RequestOptions extends WechatMiniprogram.RequestOption {
+// 扩展 method 类型支持 PATCH
+type HttpMethod = "OPTIONS" | "GET" | "HEAD" | "POST" | "PUT" | "DELETE" | "TRACE" | "CONNECT" | "PATCH";
+
+interface RequestOptions extends Omit<WechatMiniprogram.RequestOption, "method"> {
+  method?: HttpMethod;
   auth?: boolean;
   skipAuthRedirect?: boolean;
 }
@@ -35,8 +39,16 @@ export function request<T>(options: RequestOptions) {
       headers["Content-Type"] = "application/json";
     }
 
+    // 处理 PATCH 方法：小程序不直接支持，使用 POST + X-HTTP-Method-Override
+    let actualMethod = options.method as WechatMiniprogram.RequestOption["method"];
+    if (options.method?.toUpperCase() === "PATCH") {
+      actualMethod = "POST";
+      headers["X-HTTP-Method-Override"] = "PATCH";
+    }
+
     wx.request<ApiResponse<T>>({
       ...options,
+      method: actualMethod,
       url: buildUrl(options.url),
       header: headers,
       success: (res) => {

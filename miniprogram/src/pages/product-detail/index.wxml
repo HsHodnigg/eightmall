@@ -70,7 +70,6 @@
     <!-- 定制商品操作栏 -->
     <view class="action-bar" wx:if="{{!isStandardProduct}}">
       <button class="ghost-action" wx:if="{{product.consultationEnabled}}" bindtap="handleContactMerchant">联系商家</button>
-      <button class="ghost-action" wx:if="{{product.measureRequired}}" bindtap="handleBookMeasure">预约量尺</button>
       <button class="primary-action" type="primary" bindtap="handleGetQuote">发起定制需求</button>
     </view>
   </block>

@@ -107,9 +107,9 @@
   </view>
 
   <view class="panel">
-    <view class="panel-title">量尺安排</view>
+    <view class="panel-title">意向上门时间</view>
     <view class="form-item">
-      <text class="form-label">期望量尺日期</text>
+      <text class="form-label">期望上门日期</text>
       <picker mode="date" bindchange="handleDateChange" value="{{preferredMeasureDate}}" start="{{today}}">
         <view class="form-picker {{preferredMeasureDate ? '' : 'placeholder'}}">
           {{preferredMeasureDate || '请选择日期'}}

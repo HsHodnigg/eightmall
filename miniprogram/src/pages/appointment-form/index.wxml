@@ -1,0 +1,120 @@
+<view class="page">
+  <view class="panel">
+    <view class="panel-title">联系信息</view>
+    <view class="form-item">
+      <text class="form-label required">联系人</text>
+      <input
+        class="form-input {{isEditMode ? 'disabled' : ''}}"
+        type="text"
+        placeholder="请输入联系人姓名"
+        value="{{contactName}}"
+        data-field="contactName"
+        bindinput="handleInputChange"
+        disabled="{{isEditMode}}"
+      />
+    </view>
+    <view class="form-item">
+      <text class="form-label required">联系电话</text>
+      <input
+        class="form-input {{isEditMode ? 'disabled' : ''}}"
+        type="number"
+        placeholder="请输入手机号"
+        maxlength="11"
+        value="{{contactPhone}}"
+        data-field="contactPhone"
+        bindinput="handleInputChange"
+        disabled="{{isEditMode}}"
+      />
+    </view>
+    <view class="form-hint" wx:if="{{isEditMode}}">编辑模式下联系信息不可修改</view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">地址信息</view>
+    <view class="form-item">
+      <text class="form-label">所在地区</text>
+      <picker mode="region" bindchange="handleRegionChange" value="{{region}}" disabled="{{isEditMode}}">
+        <view class="form-picker {{regionText ? '' : 'placeholder'}} {{isEditMode ? 'disabled' : ''}}">
+          {{regionText || '请选择省/市/区'}}
+          <text class="picker-arrow" wx:if="{{!isEditMode}}">›</text>
+        </view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label">小区/项目名称</text>
+      <input
+        class="form-input {{isEditMode ? 'disabled' : ''}}"
+        type="text"
+        placeholder="请输入小区或项目名称"
+        value="{{communityName}}"
+        data-field="communityName"
+        bindinput="handleInputChange"
+        disabled="{{isEditMode}}"
+      />
+    </view>
+    <view class="form-item">
+      <text class="form-label">详细地址</text>
+      <input
+        class="form-input {{isEditMode ? 'disabled' : ''}}"
+        type="text"
+        placeholder="请输入详细地址（楼栋、门牌号等）"
+        value="{{detailAddress}}"
+        data-field="detailAddress"
+        bindinput="handleInputChange"
+        disabled="{{isEditMode}}"
+      />
+    </view>
+    <view class="form-hint" wx:if="{{isEditMode}}">编辑模式下地址信息不可修改</view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">预约安排</view>
+    <view class="form-item">
+      <text class="form-label required">预约日期</text>
+      <picker mode="date" bindchange="handleDateChange" value="{{scheduledDate}}" start="{{today}}">
+        <view class="form-picker {{scheduledDate ? '' : 'placeholder'}}">
+          {{scheduledDate || '请选择日期'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="form-label required">时间段</text>
+      <picker bindchange="handleTimeSlotChange" value="{{timeSlotIndex}}" range="{{timeSlotOptions}}">
+        <view class="form-picker {{timeSlotIndex >= 0 ? '' : 'placeholder'}}">
+          {{timeSlotIndex >= 0 ? timeSlotOptions[timeSlotIndex] : '请选择时间段'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">备注说明</view>
+    <view class="form-item">
+      <text class="form-label">客户备注</text>
+      <textarea
+        class="form-textarea"
+        placeholder="请描述您的特殊要求或补充说明（选填）"
+        value="{{customerRemark}}"
+        data-field="customerRemark"
+        bindinput="handleInputChange"
+        maxlength="500"
+      />
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+
+  <view class="action-bar">
+    <button
+      class="submit-btn"
+      type="primary"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+      bindtap="submitAppointment"
+    >
+      {{isEditMode ? '保存修改' : '提交预约'}}
+    </button>
+  </view>
+</view>
