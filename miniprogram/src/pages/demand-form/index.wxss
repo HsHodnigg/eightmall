@@ -38,6 +38,13 @@
   font-weight: 500;
 }
 
+.form-hint {
+  margin-top: 16rpx;
+  color: #5f6c7b;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
 .form-item {
   margin-top: 20rpx;
 }
@@ -84,6 +91,35 @@
 }
 
 .form-picker.placeholder {
+  color: #9ca3af;
+}
+
+.address-card {
+  margin-top: 12rpx;
+  padding: 24rpx;
+  border: 2rpx solid #d8eee0;
+  border-radius: 24rpx;
+  background: #f6faf7;
+}
+
+.strong-line,
+.address-link {
+  color: #1f2933;
+  font-weight: 600;
+}
+
+.summary-line {
+  margin-top: 12rpx;
+  color: #5f6c7b;
+  line-height: 1.6;
+}
+
+.address-link {
+  margin-top: 16rpx;
+  color: #1f9d55;
+}
+
+.placeholder-text {
   color: #9ca3af;
 }
 

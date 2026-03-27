@@ -149,6 +149,8 @@ V2 建议按以下策略升级：
 说明：
 
 - 提交定制需求单
+- 小程序侧应复用地址簿选择服务地址，`contactName/contactPhone/province/city/district/detailAddress` 直接来自所选地址
+- `communityName` 不再作为小程序独立输入项；若用户需要填写小区、项目、楼栋等信息，统一并入地址簿中的 `detailAddress`
 - **自动创建预约**：若请求体包含 `preferredMeasureDate` 和 `measureTimeSlot`，则自动创建关联的量尺预约（status=pending），但需求单状态仍保持 `new`
 - 自动创建预约时，`preferredMeasureDate` 拷贝到预约的 `scheduledDate`，`measureTimeSlot` 拷贝到预约的 `timeSlot`
 - 需求单后续仍按商家跟进主流程推进：商家联系后进入 `contacted`，预约确认后才推进到 `measuring_scheduled`
@@ -164,8 +166,8 @@ V2 建议按以下策略升级：
   "province": "上海市",
   "city": "上海市",
   "district": "浦东新区",
-  "communityName": "xx花园",
-  "detailAddress": "xx号xx室",
+  "communityName": null,
+  "detailAddress": "xx花园 8 幢 1201",
   "preferredMeasureDate": "2026-04-03",
   "measureTimeSlot": "afternoon",
   "sizeText": "长2.4m，高2.8m",

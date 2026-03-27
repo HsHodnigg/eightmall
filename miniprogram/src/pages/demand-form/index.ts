@@ -1,6 +1,14 @@
+import { fetchAddresses, fetchDefaultAddress } from "../../services/address";
 import { createDemand, uploadImage } from "../../services/demand";
+import type { AddressItem } from "../../types/address";
 import type { CustomDemandCreateRequest, CustomDemandFileRequest } from "../../types/demand";
 import { requireLogin } from "../../utils/auth";
+import {
+  buildAddressSummary,
+  buildDemandContactPayload,
+  clearSelectedAddressId,
+  getSelectedAddressId,
+} from "../../utils/address";
 
 interface UploadedFile {
   localPath: string;
@@ -10,13 +18,9 @@ interface UploadedFile {
 interface DemandFormPageData {
   productId: number;
   productName: string;
-  contactName: string;
-  contactPhone: string;
-  // 地址信息
-  region: string[];
-  regionText: string;
-  communityName: string;
-  detailAddress: string;
+  selectedAddress: AddressItem | null;
+  addressContactLine: string;
+  addressLine: string;
   // 需求偏好
   stylePreference: string;
   materialPreference: string;
@@ -42,11 +46,11 @@ interface DemandFormPageData {
 interface DemandFormPageInstance {
   data: DemandFormPageData;
   setData(data: Partial<DemandFormPageData>): void;
+  loadSelectedAddress(): Promise<void>;
   validateForm(): boolean;
   submitDemand(): Promise<void>;
 }
 
-const PHONE_PATTERN = /^1[3-9]\d{9}$/;
 const MAX_IMAGE_COUNT = 2;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
@@ -65,13 +69,9 @@ Page({
   data: {
     productId: 0,
     productName: "",
-    contactName: "",
-    contactPhone: "",
-    // 地址信息
-    region: [],
-    regionText: "",
-    communityName: "",
-    detailAddress: "",
+    selectedAddress: null,
+    addressContactLine: "",
+    addressLine: "",
     // 需求偏好
     stylePreference: "",
     materialPreference: "",
@@ -121,6 +121,38 @@ Page({
     if (!requireLogin()) {
       return;
     }
+    void this.loadSelectedAddress();
+  },
+
+  async loadSelectedAddress(this: DemandFormPageInstance) {
+    try {
+      const selectedAddressId = getSelectedAddressId();
+      let selectedAddress: AddressItem | null = null;
+
+      if (selectedAddressId) {
+        const addresses = await fetchAddresses();
+        selectedAddress = addresses.find((item) => item.id === selectedAddressId) || null;
+        if (!selectedAddress) {
+          clearSelectedAddressId();
+        }
+      }
+
+      if (!selectedAddress) {
+        selectedAddress = await fetchDefaultAddress();
+      }
+
+      const summary = buildAddressSummary(selectedAddress);
+      this.setData({
+        selectedAddress,
+        addressContactLine: summary.contactLine,
+        addressLine: summary.addressLine,
+      });
+    } catch (error) {
+      wx.showToast({
+        title: error instanceof Error ? error.message : "地址加载失败",
+        icon: "none",
+      });
+    }
   },
 
   handleInputChange(this: DemandFormPageInstance, event: WechatMiniprogram.Input) {
@@ -129,14 +161,6 @@ Page({
     this.setData({
       [field]: value,
     } as Partial<DemandFormPageData>);
-  },
-
-  handleRegionChange(this: DemandFormPageInstance, event: WechatMiniprogram.PickerChange) {
-    const region = event.detail.value as string[];
-    this.setData({
-      region,
-      regionText: region.join(" "),
-    });
   },
 
   handleDateChange(this: DemandFormPageInstance, event: WechatMiniprogram.PickerChange) {
@@ -215,25 +239,16 @@ Page({
     });
   },
 
+  chooseAddress() {
+    wx.navigateTo({
+      url: "/pages/address/index?mode=select",
+    });
+  },
+
   validateForm(this: DemandFormPageInstance) {
-    const { contactName, contactPhone } = this.data;
-    if (!contactName.trim()) {
+    if (!this.data.selectedAddress) {
       wx.showToast({
-        title: "请输入联系人",
-        icon: "none",
-      });
-      return false;
-    }
-    if (!contactPhone.trim()) {
-      wx.showToast({
-        title: "请输入联系电话",
-        icon: "none",
-      });
-      return false;
-    }
-    if (!PHONE_PATTERN.test(contactPhone.trim())) {
-      wx.showToast({
-        title: "请输入正确的手机号",
+        title: "请先选择服务地址",
         icon: "none",
       });
       return false;
@@ -270,24 +285,11 @@ Page({
 
       // 构建请求数据
       const requestData: CustomDemandCreateRequest = {
-        contactName: this.data.contactName.trim(),
-        contactPhone: this.data.contactPhone.trim(),
+        ...buildDemandContactPayload(this.data.selectedAddress!),
       };
 
       if (this.data.productId) {
         requestData.productId = this.data.productId;
-      }
-      // 地址信息
-      if (this.data.region.length === 3) {
-        requestData.province = this.data.region[0];
-        requestData.city = this.data.region[1];
-        requestData.district = this.data.region[2];
-      }
-      if (this.data.communityName.trim()) {
-        requestData.communityName = this.data.communityName.trim();
-      }
-      if (this.data.detailAddress.trim()) {
-        requestData.detailAddress = this.data.detailAddress.trim();
       }
       // 需求偏好
       if (this.data.stylePreference.trim()) {

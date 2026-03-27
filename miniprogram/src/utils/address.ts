@@ -29,6 +29,30 @@ export function toAddressFormData(address?: AddressItem | null): AddressFormData
   };
 }
 
+export function buildDemandContactPayload(address: AddressItem) {
+  return {
+    contactName: address.receiverName,
+    contactPhone: address.phone,
+    province: address.province,
+    city: address.city,
+    district: address.district,
+    detailAddress: address.detailAddress,
+  };
+}
+
+export function buildAddressSummary(address?: AddressItem | null) {
+  if (!address) {
+    return {
+      contactLine: "",
+      addressLine: "",
+    };
+  }
+  return {
+    contactLine: `${address.receiverName} ${address.phone}`,
+    addressLine: address.fullAddress,
+  };
+}
+
 export function validateAddressForm(form: AddressFormData) {
   if (!form.receiverName.trim()) {
     return "请填写收货人";

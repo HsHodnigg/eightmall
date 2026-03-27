@@ -5,64 +5,20 @@
       <text class="label">关联商品：</text>
       <text class="value">{{productName}}</text>
     </view>
-    <view class="form-item">
-      <text class="form-label required">联系人</text>
-      <input
-        class="form-input"
-        type="text"
-        placeholder="请输入联系人姓名"
-        value="{{contactName}}"
-        data-field="contactName"
-        bindinput="handleInputChange"
-      />
-    </view>
-    <view class="form-item">
-      <text class="form-label required">联系电话</text>
-      <input
-        class="form-input"
-        type="number"
-        placeholder="请输入手机号"
-        maxlength="11"
-        value="{{contactPhone}}"
-        data-field="contactPhone"
-        bindinput="handleInputChange"
-      />
-    </view>
+    <view class="form-hint">联系人和联系电话将直接使用所选服务地址中的信息。</view>
   </view>
 
   <view class="panel">
-    <view class="panel-title">地址信息</view>
-    <view class="form-item">
-      <text class="form-label">所在地区</text>
-      <picker mode="region" bindchange="handleRegionChange" value="{{region}}">
-        <view class="form-picker {{regionText ? '' : 'placeholder'}}">
-          {{regionText || '请选择省/市/区'}}
-          <text class="picker-arrow">›</text>
-        </view>
-      </picker>
+    <view class="panel-title">服务地址</view>
+    <view class="address-card" bindtap="chooseAddress">
+      <view wx:if="{{selectedAddress}}">
+        <view class="strong-line">{{addressContactLine}}</view>
+        <view class="summary-line">{{addressLine}}</view>
+      </view>
+      <view wx:else class="placeholder-text">请选择服务地址</view>
+      <view class="address-link">切换地址</view>
     </view>
-    <view class="form-item">
-      <text class="form-label">小区/项目名称</text>
-      <input
-        class="form-input"
-        type="text"
-        placeholder="请输入小区或项目名称"
-        value="{{communityName}}"
-        data-field="communityName"
-        bindinput="handleInputChange"
-      />
-    </view>
-    <view class="form-item">
-      <text class="form-label">详细地址</text>
-      <input
-        class="form-input"
-        type="text"
-        placeholder="请输入详细地址（楼栋、门牌号等）"
-        value="{{detailAddress}}"
-        data-field="detailAddress"
-        bindinput="handleInputChange"
-      />
-    </view>
+    <view class="form-hint">如需填写小区、项目、楼栋或门牌，请在地址簿的详细地址中维护。</view>
   </view>
 
   <view class="panel">

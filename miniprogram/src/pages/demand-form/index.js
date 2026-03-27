@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+const address_1 = require("../../services/address");
 const demand_1 = require("../../services/demand");
 const auth_1 = require("../../utils/auth");
-const PHONE_PATTERN = /^1[3-9]\d{9}$/;
+const address_2 = require("../../utils/address");
 const MAX_IMAGE_COUNT = 2;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 /**
@@ -19,13 +20,9 @@ Page({
     data: {
         productId: 0,
         productName: "",
-        contactName: "",
-        contactPhone: "",
-        // 地址信息
-        region: [],
-        regionText: "",
-        communityName: "",
-        detailAddress: "",
+        selectedAddress: null,
+        addressContactLine: "",
+        addressLine: "",
         // 需求偏好
         stylePreference: "",
         materialPreference: "",
@@ -73,19 +70,41 @@ Page({
         if (!(0, auth_1.requireLogin)()) {
             return;
         }
+        void this.loadSelectedAddress();
+    },
+    async loadSelectedAddress() {
+        try {
+            const selectedAddressId = (0, address_2.getSelectedAddressId)();
+            let selectedAddress = null;
+            if (selectedAddressId) {
+                const addresses = await (0, address_1.fetchAddresses)();
+                selectedAddress = addresses.find((item) => item.id === selectedAddressId) || null;
+                if (!selectedAddress) {
+                    (0, address_2.clearSelectedAddressId)();
+                }
+            }
+            if (!selectedAddress) {
+                selectedAddress = await (0, address_1.fetchDefaultAddress)();
+            }
+            const summary = (0, address_2.buildAddressSummary)(selectedAddress);
+            this.setData({
+                selectedAddress,
+                addressContactLine: summary.contactLine,
+                addressLine: summary.addressLine,
+            });
+        }
+        catch (error) {
+            wx.showToast({
+                title: error instanceof Error ? error.message : "地址加载失败",
+                icon: "none",
+            });
+        }
     },
     handleInputChange(event) {
         const { field } = event.currentTarget.dataset;
         const value = event.detail.value;
         this.setData({
             [field]: value,
-        });
-    },
-    handleRegionChange(event) {
-        const region = event.detail.value;
-        this.setData({
-            region,
-            regionText: region.join(" "),
         });
     },
     handleDateChange(event) {
@@ -159,25 +178,15 @@ Page({
             urls: this.data.localImages,
         });
     },
+    chooseAddress() {
+        wx.navigateTo({
+            url: "/pages/address/index?mode=select",
+        });
+    },
     validateForm() {
-        const { contactName, contactPhone } = this.data;
-        if (!contactName.trim()) {
+        if (!this.data.selectedAddress) {
             wx.showToast({
-                title: "请输入联系人",
-                icon: "none",
-            });
-            return false;
-        }
-        if (!contactPhone.trim()) {
-            wx.showToast({
-                title: "请输入联系电话",
-                icon: "none",
-            });
-            return false;
-        }
-        if (!PHONE_PATTERN.test(contactPhone.trim())) {
-            wx.showToast({
-                title: "请输入正确的手机号",
+                title: "请先选择服务地址",
                 icon: "none",
             });
             return false;
@@ -212,23 +221,10 @@ Page({
             }
             // 构建请求数据
             const requestData = {
-                contactName: this.data.contactName.trim(),
-                contactPhone: this.data.contactPhone.trim(),
+                ...(0, address_2.buildDemandContactPayload)(this.data.selectedAddress),
             };
             if (this.data.productId) {
                 requestData.productId = this.data.productId;
-            }
-            // 地址信息
-            if (this.data.region.length === 3) {
-                requestData.province = this.data.region[0];
-                requestData.city = this.data.region[1];
-                requestData.district = this.data.region[2];
-            }
-            if (this.data.communityName.trim()) {
-                requestData.communityName = this.data.communityName.trim();
-            }
-            if (this.data.detailAddress.trim()) {
-                requestData.detailAddress = this.data.detailAddress.trim();
             }
             // 需求偏好
             if (this.data.stylePreference.trim()) {

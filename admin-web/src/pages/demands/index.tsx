@@ -54,6 +54,10 @@ function formatTimeSlot(slot?: string | null) {
   return TIME_SLOT_META[slot]?.label ?? slot;
 }
 
+function formatServiceAddress(demand: CustomDemand) {
+  return [demand.province, demand.city, demand.district, demand.detailAddress].filter(Boolean).join(" ") || "-";
+}
+
 function formatAppointmentStatus(status: MeasureAppointmentStatus) {
   return MEASURE_APPOINTMENT_STATUS_META[status] ?? { label: status, color: "default" };
 }
@@ -298,17 +302,12 @@ function DemandsPage() {
             <Descriptions column={2} bordered size="small" title="客户信息">
               <Descriptions.Item label="联系人">{currentDemand.contactName}</Descriptions.Item>
               <Descriptions.Item label="联系电话">{currentDemand.contactPhone}</Descriptions.Item>
-              <Descriptions.Item label="地区" span={2}>
-                {[currentDemand.province, currentDemand.city, currentDemand.district].filter(Boolean).join(" ")}
+              <Descriptions.Item label="服务地址" span={2}>
+                {formatServiceAddress(currentDemand)}
               </Descriptions.Item>
               {currentDemand.communityName && (
-                <Descriptions.Item label="小区" span={2}>
+                <Descriptions.Item label="历史小区字段" span={2}>
                   {currentDemand.communityName}
-                </Descriptions.Item>
-              )}
-              {currentDemand.detailAddress && (
-                <Descriptions.Item label="详细地址" span={2}>
-                  {currentDemand.detailAddress}
                 </Descriptions.Item>
               )}
             </Descriptions>

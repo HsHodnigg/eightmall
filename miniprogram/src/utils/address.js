@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createEmptyAddressForm = createEmptyAddressForm;
 exports.toAddressFormData = toAddressFormData;
+exports.buildDemandContactPayload = buildDemandContactPayload;
+exports.buildAddressSummary = buildAddressSummary;
 exports.validateAddressForm = validateAddressForm;
 exports.setSelectedAddressId = setSelectedAddressId;
 exports.getSelectedAddressId = getSelectedAddressId;
@@ -30,6 +32,28 @@ function toAddressFormData(address) {
         district: address.district,
         detailAddress: address.detailAddress,
         isDefault: address.isDefault,
+    };
+}
+function buildDemandContactPayload(address) {
+    return {
+        contactName: address.receiverName,
+        contactPhone: address.phone,
+        province: address.province,
+        city: address.city,
+        district: address.district,
+        detailAddress: address.detailAddress,
+    };
+}
+function buildAddressSummary(address) {
+    if (!address) {
+        return {
+            contactLine: "",
+            addressLine: "",
+        };
+    }
+    return {
+        contactLine: `${address.receiverName} ${address.phone}`,
+        addressLine: address.fullAddress,
     };
 }
 function validateAddressForm(form) {
